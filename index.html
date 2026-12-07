@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Овца. Официальный сайт.</title>
+<style>
+  :root{
+    --bg:#07080c;
+    --panel:rgba(255,255,255,.045);
+    --line:rgba(255,255,255,.10);
+    --text:#f7f8fc;
+    --dim:#8f98ad;
+    --pink:#ff77b0;
+    --violet:#9b7bff;
+    --cyan:#3ee0f0;
+    --lime:#8ef2b8;
+    --sun:#ffd479;
+    --radius:26px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden}
+  body{
+    font-family:"Segoe UI","Trebuchet MS",system-ui,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 8% -14%, rgba(155,123,255,.32), transparent 70%),
+      radial-gradient(760px 480px at 94% 4%, rgba(255,119,176,.22), transparent 70%),
+      radial-gradient(900px 600px at 50% 120%, rgba(62,224,240,.18), transparent 70%),
+      var(--bg);
+    display:grid;place-items:center;padding:14px;
+    -webkit-font-smoothing:antialiased;
+    cursor:default;
+  }
+  /* ---- курсоры ---- */
+  body.tool-razor, body.tool-razor *{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><g transform='rotate(-38 20 20)'><rect x='7' y='15' width='17' height='8' rx='3' fill='%237c9cff' stroke='%23ffffff' stroke-width='1.6'/><rect x='8' y='17' width='15' height='2.4' rx='1.2' fill='%23ffffff'/><rect x='24' y='16' width='9' height='6' rx='2.5' fill='%23ff77b0' stroke='%23ffffff' stroke-width='1.6'/></g><circle cx='6' cy='34' r='2' fill='%23fff'/></svg>") 20 20, crosshair}
+  body.tool-sponge, body.tool-sponge *{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><g transform='rotate(-14 20 20)'><rect x='8' y='10' width='24' height='16' rx='5' fill='%23ffd479' stroke='%23ffffff' stroke-width='1.6'/><rect x='8' y='19' width='24' height='7' rx='3.5' fill='%238ef2b8' stroke='%23ffffff' stroke-width='1.6'/><circle cx='15' cy='15' r='1.6' fill='%23c99a35'/><circle cx='22' cy='13.5' r='1.6' fill='%23c99a35'/><circle cx='28' cy='15.5' r='1.6' fill='%23c99a35'/></g><circle cx='6' cy='34' r='2' fill='%23fff'/></svg>") 20 20, crosshair}
+
+  .app{
+    width:min(1000px,100%);
+    height:min(700px,calc(100vh - 28px));
+    display:flex;flex-direction:column;
+    border:1px solid var(--line);border-radius:var(--radius);
+    background:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.015));
+    box-shadow:0 40px 100px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08);
+    backdrop-filter:blur(16px);
+    position:relative;overflow:hidden;
+  }
+  .app::before{
+    content:"";position:absolute;inset:0;border-radius:var(--radius);pointer-events:none;padding:1px;
+    background:linear-gradient(125deg, rgba(255,119,176,.65), rgba(155,123,255,.55), rgba(62,224,240,.6), rgba(142,242,184,.45));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+  }
+  /* верхняя панель */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 20px;border-bottom:1px solid var(--line);
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--dim);
+    flex:none;
+  }
+  .topbar .brand{display:flex;align-items:center;gap:9px;color:#e9edf7;letter-spacing:.18em}
+  .brand .mark{
+    width:22px;height:22px;border-radius:8px;
+    background:linear-gradient(135deg,var(--pink),var(--violet),var(--cyan));
+    box-shadow:0 0 18px rgba(155,123,255,.7);
+  }
+  .dots{display:flex;gap:6px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18)}
+  .dots i.on{background:var(--lime);box-shadow:0 0 10px var(--lime)}
+
+  .body{flex:1;min-height:0;display:flex;flex-direction:column;padding:16px 24px 20px}
+  .step{display:none;flex:1;min-height:0;flex-direction:column}
+  .step.on{display:flex;animation:enter .45s cubic-bezier(.2,.85,.2,1) both}
+  @keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .eyebrow{font-size:11px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);opacity:.9}
+  h1,h2{margin:4px 0 0;line-height:1.03;letter-spacing:-.03em;font-weight:850}
+  h1{font-size:clamp(21px,3.1vw,32px)}
+  h2{font-size:clamp(20px,2.8vw,29px)}
+  .grad{background:linear-gradient(92deg,var(--pink),var(--violet) 48%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  p{margin:0;font-size:14px;line-height:1.45;color:#dbe1ee}
+  .muted{color:var(--dim);font-size:12.5px}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:12px 26px;font:inherit;font-weight:850;font-size:15px;color:#0a0b0f;
+    background:linear-gradient(135deg,var(--sun),#ffa8cd);
+    border:0;border-radius:999px;
+    box-shadow:0 14px 30px rgba(255,119,176,.35), inset 0 1px 0 rgba(255,255,255,.65);
+    transition:transform .14s, filter .14s, box-shadow .14s;
+  }
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 20px 38px rgba(255,119,176,.48)}
+  .btn:active{transform:translateY(1px) scale(.99)}
+  .btn.violet{background:linear-gradient(135deg,#b49bff,#3ee0f0);box-shadow:0 14px 30px rgba(155,123,255,.42)}
+  .btn.ghost{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--line);box-shadow:none;font-size:13px;padding:10px 18px}
+  .btn.ghost:hover{background:rgba(255,255,255,.13)}
+
+  /* ---- сцена ---- */
+  .scene{touch-action:none;
+
+    position:relative;flex:1;min-height:0;margin-top:12px;
+    border:1px solid var(--line);border-radius:20px;overflow:hidden;
+    background:
+      radial-gradient(620px 300px at 50% 120%, rgba(62,224,240,.16), transparent 70%),
+      radial-gradient(520px 260px at 12% -10%, rgba(155,123,255,.18), transparent 70%),
+      radial-gradient(520px 260px at 92% 0%, rgba(255,119,176,.14), transparent 70%),
+      linear-gradient(180deg,#0e1118,#090b11);
+    box-shadow:inset 0 0 80px rgba(0,0,0,.75);
+    display:grid;place-items:center;
+    touch-action:none;
+  }
+  .scene::after{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
+  }
+  .sheep{
+    width:min(360px,78%);aspect-ratio:300/230;
+    pointer-events:none;
+    filter:drop-shadow(0 22px 30px rgba(0,0,0,.75));
+    transition:filter .4s;
+  }
+  .sheep svg{width:100%;height:100%;overflow:visible}
+  .dirt,.grime{transition:opacity .28s ease}
+
+  .sparkle{position:absolute;pointer-events:none;font-size:17px;z-index:5;animation:fly .65s ease-out forwards}
+  @keyframes fly{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.5)}}
+  .bubble{
+    position:absolute;border-radius:50%;pointer-events:none;z-index:5;
+    background:radial-gradient(circle at 30% 30%, #fff, #b8e6ff);
+    border:1px solid rgba(255,255,255,.85);box-shadow:0 0 14px rgba(184,230,255,.8);
+    animation:up 1.5s ease-out forwards;
+  }
+  @keyframes up{from{opacity:.95;transform:translateY(0) scale(.65)}to{opacity:0;transform:translateY(-90px) scale(1.4)}}
+
+  .hintLine{
+    position:absolute;left:50%;bottom:12px;transform:translateX(-50%);
+    font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;
+    color:rgba(255,255,255,.45);pointer-events:none;white-space:nowrap;
+  }
+  .hintLine b{color:var(--cyan)}
+
+  /* ---- прогресс ---- */
+  .progress{display:flex;align-items:center;gap:12px;margin-top:12px;flex:none}
+  .bar{flex:1;height:9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));box-shadow:0 0 18px rgba(255,119,176,.7);transition:width .18s}
+  .pct{font-size:12px;font-weight:900;letter-spacing:.1em;color:var(--dim);min-width:44px;text-align:right}
+
+  /* ---- привет ---- */
+  .hello{flex:1;min-height:0;display:grid;grid-template-columns:1.02fr .98fr;gap:26px;align-items:center;justify-items:center;margin-top:6px}
+  .photo{
+    position:relative;width:100%;max-width:330px;max-height:100%;border-radius:22px;padding:7px;
+    background:linear-gradient(140deg, rgba(255,119,176,.65), rgba(155,123,255,.6), rgba(62,224,240,.6));
+    box-shadow:0 28px 60px rgba(155,123,255,.42);
+    animation:floaty 4.6s ease-in-out infinite;
+  }
+  @keyframes floaty{0%,100%{transform:rotate(-1.3deg) translateY(0)}50%{transform:rotate(.9deg) translateY(-9px)}}
+  @keyframes holdPic{0%,100%{transform:rotate(-5.5deg) translateY(0)}50%{transform:rotate(-2.5deg) translateY(-6px)}}
+  .photo .inner{border-radius:16px;overflow:hidden;background:#0a0b10;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+  .photo img{display:block;width:100%;height:auto;max-height:min(60vh,430px);object-fit:cover}
+  .holder{
+    position:relative;width:100%;max-width:400px;height:100%;min-height:240px;
+    display:flex;align-items:flex-start;justify-content:center;
+  }
+  .holder canvas{position:absolute;inset:0;width:100%;height:100%}
+  .heldPhoto{
+    position:relative;z-index:2;width:min(60%,200px);
+    margin-top:6%;
+    padding:11px;border-radius:8px;
+    transform:rotate(-4deg);
+    background:linear-gradient(140deg,#e9c877,#b98a3c 45%,#8a6528);
+    box-shadow:
+      0 26px 54px rgba(0,0,0,.65),
+      0 0 0 1px rgba(255,255,255,.35),
+      inset 0 0 0 2px rgba(255,240,200,.5),
+      inset 0 0 22px rgba(0,0,0,.45);
+    animation:holdPic 5.2s ease-in-out infinite;
+  }
+  .heldPhoto::after{
+    content:'';position:absolute;inset:11px;border-radius:3px;pointer-events:none;
+    background:linear-gradient(115deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 42%);
+    mix-blend-mode:screen;
+  }
+  .heldPhoto .inner{border-radius:2px;overflow:hidden;box-shadow:0 0 0 3px #f4e3bd, 0 0 0 4px #a9803a;background:#0a0b10;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+  .heldPhoto img{display:block;width:100%;height:auto;max-height:min(46vh,300px);object-fit:cover}
+  .kiss{font-size:.9em;vertical-align:middle;filter:drop-shadow(0 4px 12px rgba(255,119,176,.75))}
+  .helloText{text-align:center}
+
+  /* ---- галерея ---- */
+  .ticker{
+    margin-top:10px;border-radius:12px;overflow:hidden;white-space:nowrap;flex:none;
+    background:linear-gradient(90deg,rgba(255,119,176,.14),rgba(155,123,255,.14),rgba(62,224,240,.14));
+    border:1px solid var(--line);font-weight:900;letter-spacing:.18em;font-size:11.5px;text-transform:uppercase;
+  }
+  .ticker > div{
+    display:inline-block;padding:7px 0;
+    background:linear-gradient(90deg,var(--pink),var(--sun),var(--cyan),var(--pink));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:run 20s linear infinite;
+  }
+  @keyframes run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .gallery{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);gap:11px;align-items:center;margin-top:12px}
+  .card{
+    border:1px solid var(--line);border-radius:16px;padding:7px 5px 6px;text-align:center;
+    background:linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.02));
+    box-shadow:0 12px 26px rgba(0,0,0,.45);
+    transition:transform .22s ease, box-shadow .22s ease, border-color .22s;
+  }
+  .card:hover{transform:translateY(-7px) scale(1.02);border-color:rgba(255,119,176,.6);box-shadow:0 24px 44px rgba(255,119,176,.25)}
+  .card svg{width:100%;height:auto;display:block}
+  .card span{display:block;margin-top:5px;font-size:9.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .foot{display:flex;justify-content:center;padding-top:12px;flex:none}
+
+  /* ---- финал ---- */
+  /* ---- загон ---- */
+  .penScene{
+    position:relative;flex:1;min-height:0;margin-top:12px;
+    border:1px solid var(--line);border-radius:20px;overflow:hidden;
+    background:
+      radial-gradient(700px 340px at 78% 110%, rgba(142,242,184,.16), transparent 70%),
+      radial-gradient(520px 260px at 8% -10%, rgba(255,119,176,.14), transparent 70%),
+      linear-gradient(180deg,#0e1118,#090b11);
+    box-shadow:inset 0 0 80px rgba(0,0,0,.75);
+    touch-action:none;
+  }
+  .pen{
+    position:absolute;right:14px;top:14px;bottom:14px;width:34%;
+    border:2px dashed rgba(142,242,184,.45);border-radius:18px;
+    background:linear-gradient(180deg, rgba(142,242,184,.10), rgba(142,242,184,.03));
+    display:flex;align-items:center;justify-content:center;
+    transition:border-color .2s, background .2s, box-shadow .2s;
+  }
+  .pen.hot{border-color:var(--lime);background:linear-gradient(180deg, rgba(142,242,184,.22), rgba(142,242,184,.08));box-shadow:0 0 40px rgba(142,242,184,.28) inset}
+  .penLabel{
+    position:absolute;left:0;right:0;top:8px;text-align:center;
+    font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:rgba(142,242,184,.85);
+  }
+  .penCount{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:11px;font-weight:900;letter-spacing:.12em;color:rgba(255,255,255,.55)}
+  .runner{
+    position:absolute;width:96px;height:80px;touch-action:none;z-index:3;
+    transition:filter .2s;
+    filter:drop-shadow(0 10px 16px rgba(0,0,0,.6));
+    cursor:grab;
+  }
+  .runner svg{width:100%;height:100%;display:block;pointer-events:none}
+  .runner:active{cursor:grabbing}
+  .runner.dragging{z-index:8;filter:drop-shadow(0 18px 26px rgba(0,0,0,.8))}
+  .runner.penned{animation:hop .5s ease-out}
+  @keyframes hop{0%{transform:scale(1)}40%{transform:scale(1.18) rotate(-6deg)}100%{transform:scale(1)}}
+  /* ---- кормление ---- */
+  .feedScene{
+    position:relative;flex:1;min-height:0;margin-top:12px;
+    border:1px solid var(--line);border-radius:20px;overflow:hidden;
+    background:
+      radial-gradient(700px 340px at 50% 118%, rgba(255,212,121,.14), transparent 70%),
+      radial-gradient(520px 260px at 10% -10%, rgba(155,123,255,.16), transparent 70%),
+      linear-gradient(180deg,#0e1118,#090b11);
+    box-shadow:inset 0 0 80px rgba(0,0,0,.75);
+    touch-action:none;
+  }
+  .feedScene::after{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
+  }
+  .feedRow{
+    position:absolute;inset:0;
+    display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.4vw,16px);
+    padding:16px 12px 34px;flex-wrap:nowrap;
+  }
+  .eater{
+    position:relative;width:clamp(80px,15%,130px);flex:0 1 auto;
+    transition:transform .25s ease, filter .25s;
+    filter:drop-shadow(0 12px 18px rgba(0,0,0,.6));
+    text-align:center;
+  }
+  .eater svg{width:100%;height:auto;display:block;pointer-events:none}
+  .eater .bowl{
+    margin:-8px auto 0;width:70%;height:20px;border-radius:0 0 14px 14px;
+    background:linear-gradient(180deg,#3b4252,#232833);
+    border:1px solid rgba(255,255,255,.18);border-top:0;
+    position:relative;overflow:hidden;
+    transition:background .2s, box-shadow .2s;
+  }
+  .eater .bowl::before{
+    content:"";position:absolute;left:6%;right:6%;top:2px;height:5px;border-radius:6px;
+    background:linear-gradient(90deg,#d9b06a,#f2d49a,#d9b06a);
+    transition:opacity .25s, transform .25s;
+  }
+  .eater .plate{
+    position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+    width:74%;height:9px;border-radius:999px;background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.12);overflow:hidden;
+  }
+  .eater .plate > i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--sun),var(--lime));box-shadow:0 0 12px rgba(255,212,121,.7);transition:width .2s}
+  .eater.hungry{animation:wiggle .9s ease-in-out infinite}
+  @keyframes wiggle{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-3px)}}
+  .eater.full{animation:none;transform:scale(1.04)}
+  .eater.full .bowl::before{opacity:.15;transform:translateY(4px)}
+  .eater.full .plate > i{background:linear-gradient(90deg,var(--lime),#34d399)}
+  .eater .crumb{position:absolute;font-size:13px;pointer-events:none;animation:crumbFly .8s ease-out forwards;z-index:6}
+  @keyframes crumbFly{from{opacity:1;transform:translate(0,0) scale(.7)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
+  .hayCursor{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><g transform='rotate(-30 20 20)'><rect x='8' y='16' width='24' height='8' rx='4' fill='%23e8c47a' stroke='%23ffffff' stroke-width='1.6'/><path d='M12 16 l3 -5 M18 16 l2 -6 M24 16 l3 -5' stroke='%23f2d49a' stroke-width='2' stroke-linecap='round'/></g><circle cx='6' cy='34' r='2' fill='%23fff'/></svg>") 20 20, crosshair}
+  /* ---- лабиринт ---- */
+  .mazeScene{
+    position:relative;flex:1;min-height:0;margin-top:12px;
+    border:1px solid var(--line);border-radius:20px;overflow:hidden;
+    background:
+      radial-gradient(600px 300px at 50% 118%, rgba(255,119,176,.14), transparent 70%),
+      radial-gradient(520px 260px at 8% -10%, rgba(155,123,255,.18), transparent 70%),
+      linear-gradient(180deg,#0e1118,#090b11);
+    box-shadow:inset 0 0 80px rgba(0,0,0,.75);
+    touch-action:none;
+    display:grid;place-items:center;
+  }
+  .mazeScene canvas{display:block;border-radius:14px}
+  .overlay{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    background:rgba(6,7,11,.72);backdrop-filter:blur(6px);z-index:6;text-align:center;padding:20px;
+    transition:opacity .3s;
+  }
+  .overlay.hide{display:none}
+  .ovTitle{font-size:clamp(20px,3vw,30px);font-weight:900;letter-spacing:-.02em}
+  .ovSub{font-size:13px;color:var(--dim);max-width:420px;line-height:1.5}
+  .ovTitle.win{background:linear-gradient(92deg,var(--lime),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .ovTitle.lose{background:linear-gradient(92deg,var(--pink),var(--sun));-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* ---- раннер ---- */
+  .runScene{
+    position:relative;flex:1;min-height:0;margin-top:12px;
+    border:1px solid var(--line);border-radius:20px;overflow:hidden;
+    background:linear-gradient(180deg,#0d1017,#080a0f);
+    box-shadow:inset 0 0 80px rgba(0,0,0,.75);
+    touch-action:none;
+  }
+  .runScene canvas{display:block;width:100%;height:100%}
+  .runHud{
+    position:absolute;left:14px;top:12px;right:14px;display:flex;align-items:center;gap:12px;
+    pointer-events:none;z-index:3;
+  }
+  .runScore{font-size:15px;font-weight:900;letter-spacing:.08em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+  .runScore i{font-style:normal;color:var(--dim);font-size:12px;margin-left:3px}
+  .runBar{flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid var(--line);overflow:hidden}
+  .runBar > i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));box-shadow:0 0 16px rgba(255,119,176,.7);transition:width .2s}
+  /* ---- напёрстки ---- */
+  .cupsScene{
+    position:relative;flex:1;min-height:0;margin-top:12px;
+    border:1px solid var(--line);border-radius:20px;overflow:hidden;
+    background:
+      radial-gradient(700px 340px at 50% 118%, rgba(155,123,255,.16), transparent 70%),
+      radial-gradient(520px 260px at 8% -10%, rgba(255,119,176,.14), transparent 70%),
+      linear-gradient(180deg,#0e1118,#090b11);
+    box-shadow:inset 0 0 80px rgba(0,0,0,.75);
+  }
+  .cupsStage{
+    position:absolute;inset:0 0 26px 0;
+  }
+  .cupWrap{
+    position:absolute;bottom:14px;width:130px;margin-left:-65px;
+    transition:left .45s cubic-bezier(.45,.05,.55,.95), transform .45s cubic-bezier(.45,.05,.55,.95);
+    will-change:left, transform;
+  }
+  .cupWrap svg{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 18px rgba(0,0,0,.7))}
+  .cupWrap .cup{transition:transform .35s cubic-bezier(.2,.85,.2,1), opacity .2s;transform-origin:50% 100%}
+  .cupWrap.lifted .cup{transform:translateY(-58px) rotate(-4deg)}
+  .cupWrap.clickable{cursor:pointer}
+  .cupWrap.clickable:hover .cup{transform:translateY(-10px)}
+  .cupWrap.wrong .cup{animation:shake .4s ease-in-out}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px) rotate(-3deg)}75%{transform:translateX(9px) rotate(3deg)}}
+  .cupSheep{
+    position:absolute;left:50%;bottom:6px;width:74px;margin-left:-37px;
+    opacity:0;transform:translateY(18px) scale(.85);transition:opacity .2s, transform .3s;
+  }
+  .cupWrap.lifted .cupSheep{opacity:1;transform:translateY(0) scale(1)}
+  .cupTable{
+    position:absolute;left:0;right:0;bottom:0;height:22px;
+    background:linear-gradient(180deg,#2a3145,#141925);
+    border-top:1px solid rgba(255,255,255,.14);
+    box-shadow:0 -10px 30px rgba(0,0,0,.5);
+  }
+  .cupsHud{
+    position:absolute;left:14px;top:12px;right:14px;display:flex;align-items:center;gap:12px;
+    pointer-events:none;z-index:3;
+  }
+  .cupsHud .lbl{font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#cfd7e8;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+  .cupsHud .lbl b{color:var(--lime)}
+  .overlay{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    background:rgba(6,7,11,.72);backdrop-filter:blur(6px);z-index:6;text-align:center;padding:20px;
+    transition:opacity .3s;
+  }
+  .overlay.hide{display:none}
+  .ovTitle{font-size:clamp(20px,3vw,30px);font-weight:900;letter-spacing:-.02em}
+  .ovSub{font-size:13px;color:var(--dim);max-width:430px;line-height:1.5}
+  .ovTitle.win{background:linear-gradient(92deg,var(--lime),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .ovTitle.lose{background:linear-gradient(92deg,var(--pink),var(--sun));-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* ---- финал: человек-Сатурн в короне ---- */
+  .finalScene{
+    position:relative;flex:1;min-height:0;margin-top:12px;
+    border:1px solid var(--line);border-radius:20px;overflow:hidden;
+    background:
+      radial-gradient(700px 360px at 50% 120%, rgba(155,123,255,.18), transparent 70%),
+      radial-gradient(520px 260px at 8% -10%, rgba(255,119,176,.14), transparent 70%),
+      linear-gradient(180deg,#0e1118,#090b11);
+    box-shadow:inset 0 0 80px rgba(0,0,0,.75);
+    transition:background .5s;
+  }
+  .finalScene canvas{display:block;width:100%;height:100%}
+  .question{
+    position:absolute;left:50%;bottom:22px;transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:14px;
+    z-index:4;transition:opacity .3s, transform .3s;
+  }
+  .question.hide{opacity:0;transform:translateX(-50%) translateY(12px);pointer-events:none}
+  .qTitle{
+    font-size:clamp(18px,2.6vw,26px);font-weight:900;letter-spacing:-.01em;color:#fff;
+    text-shadow:0 4px 18px rgba(0,0,0,.8);
+  }
+  .qRow{display:flex;gap:16px}
+  .qBtn{
+    width:118px;height:52px;border-radius:16px;border:1px solid rgba(255,255,255,.35);
+    font:inherit;font-size:17px;font-weight:900;color:#0a0b0f;
+    background:rgba(255,255,255,.85);box-shadow:0 10px 24px rgba(0,0,0,.45);
+    transition:transform .12s, box-shadow .12s, background .2s, opacity .2s;
+  }
+  .qBtn.yes{background:linear-gradient(135deg,#8ef2b8,#34d399)}
+  .qBtn.no{background:linear-gradient(135deg,#ffb4b4,#ff6f6f)}
+  .qBtn:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(0,0,0,.55)}
+  .qBtn:active{transform:translateY(1px) scale(.98)}
+  .qBtn.gone{opacity:0;pointer-events:none;transform:scale(.6)}
+  .angryText{
+    position:absolute;left:0;right:0;top:18px;text-align:center;
+    font-size:clamp(22px,4.2vw,44px);font-weight:900;letter-spacing:-.02em;
+    color:#ff5a5a;text-shadow:0 0 28px rgba(255,60,60,.65), 0 6px 20px rgba(0,0,0,.9);
+    opacity:0;transform:scale(.8);transition:opacity .35s, transform .35s;z-index:5;pointer-events:none;
+  }
+  .angryText.on{opacity:1;transform:scale(1)}
+  .darkVeil{
+    position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s;z-index:3;
+  }
+  .darkVeil.on{opacity:.82}
+  .final{
+    flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    border:1px solid var(--line);border-radius:20px;margin-top:12px;padding:22px;text-align:center;
+    background:
+      radial-gradient(500px 260px at 50% 0%, rgba(142,242,184,.16), transparent 70%),
+      linear-gradient(160deg, rgba(155,123,255,.12), rgba(62,224,240,.08));
+    box-shadow:0 18px 44px rgba(0,0,0,.5);
+    animation:enter .45s cubic-bezier(.2,.85,.2,1) both;
+  }
+  .pill{display:inline-block;background:linear-gradient(135deg,var(--lime),#34d399);color:#06120c;border-radius:999px;padding:4px 14px;font-size:10.5px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+  ::selection{background:rgba(255,119,176,.45);color:#fff}
+
+  /* ================= МОБИЛЬНАЯ ВЕРСИЯ ================= */
+  /* маленькие телефоны по высоте — прячем лишние подписи */
+  @media (max-height:700px){
+    .step > .muted{display:none}
+    .eyebrow{font-size:10px}
+    .foot{padding-top:8px}
+    .foot .btn{padding:10px 20px;font-size:14px}
+  }
+  /* сенсорные экраны: убираем ховер-эффекты, которые «залипают» */
+  @media (hover:none){
+    .btn:hover{transform:none;filter:none}
+    .card:hover{transform:none;border-color:var(--line);box-shadow:0 12px 26px rgba(0,0,0,.45)}
+    .cupWrap.clickable:hover .cup{transform:none}
+    .qBtn:hover{transform:none}
+  }
+  /* телефон / узкий экран */
+  @media (max-width:780px){
+    html,body{height:auto;overflow-x:hidden;overflow-y:auto;-webkit-text-size-adjust:100%}
+    body{padding:8px;place-items:start center}
+    .app{
+      height:auto;min-height:calc(100dvh - 16px);
+      border-radius:20px;
+    }
+    .topbar{padding:9px 14px;font-size:10.5px;letter-spacing:.1em}
+    .topbar .brand{letter-spacing:.12em}
+    .brand .mark{width:16px;height:16px;border-radius:6px}
+    .dots{gap:4px}
+    .dots i{width:5px;height:5px}
+    .body{padding:12px 13px 14px}
+    .step.on{animation:none}
+    h1{font-size:clamp(19px,5.6vw,25px)}
+    h2{font-size:clamp(18px,5vw,23px)}
+    p{font-size:13px}
+    .muted{font-size:11.5px}
+    .btn{padding:11px 22px;font-size:14.5px}
+    .foot{padding-top:10px}
+    .foot .btn{width:100%;justify-content:center}
+
+    /* шаг 2: фото над текстом, фигура поменьше */
+    .hello{grid-template-columns:1fr;gap:10px;align-items:start;margin-top:2px}
+    .holder{max-width:270px;height:clamp(180px,42dvh,300px);min-height:180px;order:1}
+    .heldPhoto{width:min(66%,170px);padding:9px;margin-top:8%}
+    .heldPhoto img{max-height:min(34dvh,220px)}
+    .helloText{order:2;text-align:center;display:flex;flex-direction:column;align-items:center}
+    .helloText h2{font-size:clamp(18px,5vw,22px)}
+
+    /* шаг 3: галерея 3×2, компактные карточки */
+    .gallery{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+    .card{padding:5px 3px 4px;border-radius:12px}
+    .card span{font-size:8px;letter-spacing:.08em;margin-top:3px}
+
+    /* шаг 1: сцена бритья */
+    .scene{height:clamp(190px,36dvh,300px)}
+
+    /* сцены-игры: выше и без скруглений по краям */
+    .penScene,.feedScene,.mazeScene,.runScene,.cupsScene,.finalScene{
+      flex:1 1 auto;min-height:clamp(230px,44dvh,420px);margin-top:9px;
+    }
+    .cupWrap{width:92px;margin-left:-46px}
+    .cupSheep{width:54px;margin-left:-27px}
+    .overlay{padding:14px}
+    .ovSub{font-size:12px}
+    .runHud,.cupsHud{left:10px;right:10px;top:8px;gap:8px}
+    .runScore{font-size:13px}
+
+    /* финал: крупнее кнопки, текст не вылезает */
+    .question{bottom:14px;gap:10px}
+    .qRow{gap:12px}
+    .qBtn{width:min(38vw,120px);height:48px;font-size:16px}
+    .angryText{top:12px}
+    .final{padding:16px;gap:8px}
+
+    /* кормление: овцы в 2 ряда */
+    .feedRow{flex-wrap:wrap;gap:6px;padding:10px 8px 26px;align-content:center}
+    .eater{width:clamp(58px,21%,86px)}
+
+    /* лабиринт: canvas вписывается в ширину */
+    .mazeScene canvas{max-width:100%;max-height:100%}
+  }
+  /* очень узкие экраны */
+  @media (max-width:400px){
+    .body{padding:10px 10px 12px}
+    .card span{display:none}
+    .gallery{gap:6px}
+    .eater{width:clamp(52px,23%,74px)}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand"><span class="mark"></span>ОВЦА</div>
+    <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <div class="body">
+
+    <!-- ШАГ 1 -->
+    <section class="step on" id="s1">
+      <div class="eyebrow">Проверка безопасности</div>
+      <h1>Подтвердите, что вы <span class="grad">человек</span> 🐑</h1>
+      <p class="muted" style="margin-top:6px">Побрейте овцу бритвой: ведите курсором по шерсти, пока грязь не сойдёт.</p>
+
+      <div class="scene" id="capScene">
+        <div class="sheep" id="capSheep">
+          <svg viewBox="0 0 300 230" aria-label="овца">
+            <defs>
+              <radialGradient id="wA" cx="33%" cy="25%" r="84%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="52%" stop-color="#eef3fb"/>
+                <stop offset="100%" stop-color="#aeb9cf"/>
+              </radialGradient>
+              <radialGradient id="fA" cx="33%" cy="26%" r="84%">
+                <stop offset="0%" stop-color="#9a8d80"/>
+                <stop offset="100%" stop-color="#3a332c"/>
+              </radialGradient>
+              <linearGradient id="lA" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#51483f"/>
+                <stop offset="100%" stop-color="#221e1b"/>
+              </linearGradient>
+              <linearGradient id="rimA" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3ee0f0" stop-opacity=".55"/>
+                <stop offset="100%" stop-color="#9b7bff" stop-opacity=".25"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="158" cy="210" rx="108" ry="13" fill="#000" opacity=".4"/>
+            <g fill="url(#lA)">
+              <rect x="96" y="146" width="15" height="56" rx="7.5"/>
+              <rect x="134" y="146" width="15" height="56" rx="7.5"/>
+              <rect x="176" y="146" width="15" height="56" rx="7.5"/>
+              <rect x="210" y="146" width="15" height="56" rx="7.5"/>
+            </g>
+            <g fill="url(#wA)" stroke="url(#rimA)" stroke-width="1.6">
+              <circle cx="116" cy="104" r="43"/>
+              <circle cx="162" cy="88" r="48"/>
+              <circle cx="208" cy="104" r="43"/>
+              <circle cx="140" cy="130" r="42"/>
+              <circle cx="190" cy="130" r="40"/>
+            </g>
+            <g fill="url(#fA)">
+              <ellipse cx="72" cy="110" rx="37" ry="33"/>
+              <ellipse cx="55" cy="138" rx="18" ry="15"/>
+              <ellipse cx="41" cy="95" rx="12" ry="8.5" transform="rotate(-24 41 95)"/>
+              <ellipse cx="99" cy="95" rx="12" ry="8.5" transform="rotate(24 99 95)"/>
+            </g>
+            <g>
+              <ellipse cx="60" cy="103" rx="7.4" ry="8" fill="#fff"/>
+              <ellipse cx="85" cy="103" rx="7.4" ry="8" fill="#fff"/>
+              <ellipse cx="60.6" cy="104" rx="3.8" ry="4.2" fill="#121116"/>
+              <ellipse cx="85.6" cy="104" rx="3.8" ry="4.2" fill="#121116"/>
+              <circle cx="59" cy="101.5" r="1.4" fill="#fff"/>
+              <circle cx="84" cy="101.5" r="1.4" fill="#fff"/>
+              <path d="M64 138 q9 7 18 0" stroke="#f0e3d4" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+              <ellipse cx="42" cy="121" rx="5.2" ry="3.4" fill="#f0a5b5" opacity=".45"/>
+              <ellipse cx="103" cy="121" rx="5.2" ry="3.4" fill="#f0a5b5" opacity=".45"/>
+            </g>
+            <g class="dirt" id="dirt">
+              <ellipse cx="110" cy="90" rx="24" ry="17" fill="#5b4834" opacity=".9"/>
+              <ellipse cx="166" cy="76" rx="28" ry="19" fill="#4d3d2b" opacity=".9"/>
+              <ellipse cx="206" cy="102" rx="21" ry="16" fill="#5b4834" opacity=".92"/>
+              <ellipse cx="140" cy="132" rx="26" ry="17" fill="#463623" opacity=".9"/>
+              <ellipse cx="188" cy="134" rx="20" ry="15" fill="#5b4834" opacity=".9"/>
+              <ellipse cx="98" cy="118" rx="15" ry="11" fill="#4d3d2b" opacity=".85"/>
+            </g>
+          </svg>
+        </div>
+        <div class="hintLine">Двигайте <b>курсором</b> по шерсти</div>
+      </div>
+
+      <div class="progress">
+        <div class="bar"><i id="capBar"></i></div>
+        <div class="pct" id="capPct">0%</div>
+      </div>
+    </section>
+
+    <!-- ШАГ 2 -->
+    <section class="step" id="s2">
+      <div class="eyebrow">Капча пройдена</div>
+      <div class="hello">
+        <div class="holder" id="holder">
+          <canvas id="holderCanvas"></canvas>
+          <div class="heldPhoto"><div class="inner"><img src="friend.jpg" alt="фото подруги"></div></div>
+        </div>
+        <div class="helloText">
+          <h2>Привет, овца <span class="kiss">😘</span></h2>
+          <div style="margin-top:18px"><button class="btn" data-next="s3">Далее →</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ШАГ 3 -->
+    <section class="step" id="s3">
+      <div class="eyebrow">Галерея</div>
+      <h1><span class="grad">Общажные сосите</span></h1>
+      <div class="ticker"><div>ОБЩАЖНЫЕ СОСИТЕ • ОВЦЫ СМОТРЯТ • НЕКРАСИВЫЕ, НО СВОИ • ОБЩАЖНЫЕ СОСИТЕ • ОВЦЫ СМОТРЯТ • НЕКРАСИВЫЕ, НО СВОИ • </div></div>
+      <div class="gallery" id="gallery"></div>
+      <div class="foot"><button class="btn violet" data-next="s4">Далее →</button></div>
+    </section>
+
+    <!-- ШАГ 4 -->
+    <section class="step" id="s4">
+      <div class="eyebrow">Санитарная обработка</div>
+      <h1>Помойся, дура <span class="kiss">🧼</span></h1>
+      <p class="muted" style="margin-top:6px">Грязная овца. Ведите курсором по грязи — губка уже в руке.</p>
+
+      <div class="scene" id="washScene">
+        <div class="sheep" id="washSheep">
+          <svg viewBox="0 0 300 230" aria-label="грязная овца">
+            <defs>
+              <radialGradient id="wB" cx="33%" cy="25%" r="84%">
+                <stop offset="0%" stop-color="#efe6d6"/>
+                <stop offset="55%" stop-color="#d3c7b2"/>
+                <stop offset="100%" stop-color="#948875"/>
+              </radialGradient>
+              <radialGradient id="fB" cx="33%" cy="26%" r="84%">
+                <stop offset="0%" stop-color="#9a8d80"/>
+                <stop offset="100%" stop-color="#3a332c"/>
+              </radialGradient>
+              <linearGradient id="lB" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#51483f"/>
+                <stop offset="100%" stop-color="#221e1b"/>
+              </linearGradient>
+              <linearGradient id="rimB" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3ee0f0" stop-opacity=".5"/>
+                <stop offset="100%" stop-color="#8ef2b8" stop-opacity=".3"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="158" cy="210" rx="108" ry="13" fill="#000" opacity=".45"/>
+            <g fill="url(#lB)">
+              <rect x="96" y="146" width="15" height="56" rx="7.5"/>
+              <rect x="134" y="146" width="15" height="56" rx="7.5"/>
+              <rect x="176" y="146" width="15" height="56" rx="7.5"/>
+              <rect x="210" y="146" width="15" height="56" rx="7.5"/>
+            </g>
+            <g fill="url(#wB)" stroke="url(#rimB)" stroke-width="1.6">
+              <circle cx="116" cy="104" r="43"/>
+              <circle cx="162" cy="88" r="48"/>
+              <circle cx="208" cy="104" r="43"/>
+              <circle cx="140" cy="130" r="42"/>
+              <circle cx="190" cy="130" r="40"/>
+            </g>
+            <g fill="url(#fB)">
+              <ellipse cx="72" cy="110" rx="37" ry="33"/>
+              <ellipse cx="55" cy="138" rx="18" ry="15"/>
+              <ellipse cx="41" cy="95" rx="12" ry="8.5" transform="rotate(-24 41 95)"/>
+              <ellipse cx="99" cy="95" rx="12" ry="8.5" transform="rotate(24 99 95)"/>
+            </g>
+            <g>
+              <ellipse cx="60" cy="103" rx="7.4" ry="8" fill="#fff"/>
+              <ellipse cx="85" cy="103" rx="7.4" ry="8" fill="#fff"/>
+              <ellipse cx="60.6" cy="104" rx="3.8" ry="4.2" fill="#121116"/>
+              <ellipse cx="85.6" cy="104" rx="3.8" ry="4.2" fill="#121116"/>
+              <circle cx="59" cy="101.5" r="1.4" fill="#fff"/>
+              <circle cx="84" cy="101.5" r="1.4" fill="#fff"/>
+              <path d="M64 142 q9 -7 18 0" stroke="#f0e3d4" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+              <ellipse cx="42" cy="121" rx="5.2" ry="3.4" fill="#f0a5b5" opacity=".4"/>
+              <ellipse cx="103" cy="121" rx="5.2" ry="3.4" fill="#f0a5b5" opacity=".4"/>
+            </g>
+            <g class="grime" id="grime">
+              <ellipse cx="110" cy="90" rx="28" ry="20" fill="#3f3223" opacity=".95"/>
+              <ellipse cx="166" cy="74" rx="31" ry="22" fill="#33281c" opacity=".95"/>
+              <ellipse cx="206" cy="102" rx="24" ry="18" fill="#3f3223" opacity=".95"/>
+              <ellipse cx="140" cy="132" rx="29" ry="20" fill="#33281c" opacity=".95"/>
+              <ellipse cx="188" cy="134" rx="24" ry="17" fill="#3f3223" opacity=".95"/>
+              <ellipse cx="98" cy="118" rx="16" ry="12" fill="#33281c" opacity=".92"/>
+              <ellipse cx="228" cy="118" rx="15" ry="12" fill="#3f3223" opacity=".92"/>
+              <ellipse cx="160" cy="106" rx="18" ry="13" fill="#2a2015" opacity=".9"/>
+            </g>
+          </svg>
+        </div>
+        <div class="hintLine">Водите <b>курсором</b> по грязи</div>
+      </div>
+
+      <div class="progress">
+        <div class="bar"><i id="washBar"></i></div>
+        <div class="pct" id="washPct">0%</div>
+      </div>
+
+      <div class="foot"><button class="btn violet" id="toPen" style="display:none" data-next="s5">Далее →</button></div>
+    </section>
+
+    <!-- ШАГ 5: ЗАГОН -->
+    <section class="step" id="s5">
+      <div class="eyebrow">Пастбищный учёт</div>
+      <h1>Загони всех овец <span class="kiss">🐑</span></h1>
+      <p class="muted" style="margin-top:6px">Перетащите каждую овцу в загон справа.</p>
+
+      <div class="penScene" id="penScene">
+        <div class="pen" id="pen">
+          <div class="penLabel">Загон</div>
+          <div class="penCount" id="penCount">0 / 5</div>
+        </div>
+        <div class="hintLine">Тащите овец <b>курсором</b> в загон</div>
+      </div>
+
+      <div class="progress">
+        <div class="bar"><i id="penBar"></i></div>
+        <div class="pct" id="penPct">0 / 5</div>
+      </div>
+
+      <div class="foot"><button class="btn violet" id="toFeed" style="display:none" data-next="s6">Далее →</button></div>
+
+      <div class="final" id="final" style="display:none">
+        <div class="eyebrow" style="color:var(--lime)">Готово</div>
+        <h2>Молодец, овца <span class="kiss">💋</span></h2>
+        <p>Загнаны, помыты и накормлены. Чистые. Блестящие.</p>
+        <span class="pill">одобрено</span>
+        <p class="muted">Спасибо, что прошли капчу. Вы точно человек.</p>
+        <button class="btn ghost" onclick="location.reload()">Пройти капчу заново</button>
+      </div>
+    </section>
+
+    <!-- ШАГ 6: КОРМЛЕНИЕ -->
+    <section class="step" id="s6">
+      <div class="eyebrow">Кормовой отчёт</div>
+      <h1>Жрите, твари <span class="kiss">🌾</span></h1>
+      <p class="muted" style="margin-top:6px">Проведите курсором по каждой овце — пусть наестся. Кормушка уже в руке.</p>
+
+      <div class="feedScene" id="feedScene">
+        <div class="feedRow" id="feedRow"></div>
+        <div class="hintLine">Водите <b>курсором</b> по овцам</div>
+      </div>
+
+      <div class="progress">
+        <div class="bar"><i id="feedBar"></i></div>
+        <div class="pct" id="feedPct">0 / 5</div>
+      </div>
+
+      <div class="foot"><button class="btn" id="toMaze" style="display:none" data-next="s7">Далее →</button></div>
+    </section>
+
+    <!-- ШАГ 7: ЛАБИРИНТ -->
+    <section class="step" id="s7">
+      <div class="eyebrow">Спасение</div>
+      <h1>Волк за овцой <span class="kiss">🐺</span></h1>
+      <p class="muted" style="margin-top:6px">Ведите овцу стрелками или мышкой по лабиринту до домика. Волк не отстаёт.</p>
+
+      <div class="mazeScene" id="mazeScene">
+        <canvas id="mazeCanvas"></canvas>
+        <div class="overlay" id="mazeOverlay">
+          <div class="ovTitle" id="ovTitle">Готов?</div>
+          <div class="ovSub" id="ovSub">Управление: стрелки / WASD или ведите мышкой. Три уровня, волк всё быстрее.</div>
+          <button class="btn" id="ovBtn">Начать погоню</button>
+        </div>
+      </div>
+
+      <div class="progress">
+        <div class="bar"><i id="mazeBar"></i></div>
+        <div class="pct" id="mazePct">ур. 1</div>
+      </div>
+
+      <div class="foot"><button class="btn violet" id="toRun" style="display:none" data-next="s8">Далее →</button></div>
+    </section>
+
+    <!-- ШАГ 8: РАННЕР -->
+    <section class="step" id="s8">
+      <div class="eyebrow">Забег</div>
+      <h1>Прыгай, овца <span class="kiss">🏃</span></h1>
+      <p class="muted" style="margin-top:6px">Прыгайте через препятствия. Наберите 15 очков — овца добежит до финиша.</p>
+
+      <div class="runScene" id="runScene">
+        <canvas id="runCanvas"></canvas>
+        <div class="runHud">
+          <div class="runScore"><span id="runScore">0</span><i>/ 15</i></div>
+          <div class="runBar"><i id="runBar"></i></div>
+        </div>
+        <div class="overlay" id="runOverlay">
+          <div class="ovTitle" id="runTitle">Готов бежать?</div>
+          <div class="ovSub" id="runSub">Прыжок: пробел / клик / тап. Не врезайся в заборы и кусты.</div>
+          <button class="btn" id="runBtn">Побежали</button>
+        </div>
+      </div>
+
+      <div class="foot"><button class="btn" id="toCups" style="display:none" data-next="s9">Далее →</button></div>
+    </section>
+
+    <!-- ШАГ 9: НАПЁРСТКИ С ОВЦОЙ -->
+    <section class="step" id="s9">
+      <div class="eyebrow">Внимание</div>
+      <h1>Где овца? <span class="kiss">🥤</span></h1>
+      <p class="muted" style="margin-top:6px">Овца спряталась под одним из стаканов. Следите за стаканами и угадайте, где она. 5 раундов, с каждым быстрее.</p>
+
+      <div class="cupsScene" id="cupsScene">
+        <div class="cupsStage" id="cupsStage">
+          <div class="cupTable"></div>
+        </div>
+        <div class="cupsHud">
+          <div class="lbl">Раунд <b id="cupRound">1</b> / 5</div>
+          <div class="lbl" style="margin-left:auto">Попадания: <b id="cupHits">0</b></div>
+        </div>
+        <div class="overlay" id="cupOverlay">
+          <div class="ovTitle" id="cupTitle">Три стакана</div>
+          <div class="ovSub" id="cupSub">Овцу спрячут под стакан, стаканы перемешают — и вам нужно угадать, где она.</div>
+          <button class="btn" id="cupBtn">Начать</button>
+        </div>
+      </div>
+
+      <div class="progress">
+        <div class="bar"><i id="cupBar"></i></div>
+        <div class="pct" id="cupPct">0 / 5</div>
+      </div>
+
+      <div class="foot"><button class="btn" id="toFinalCups" style="display:none" data-next="s10">Далее →</button></div>
+    </section>
+
+    <!-- ШАГ 10: ФИНАЛ -->
+    <section class="step" id="s10">
+      <div class="finalScene" id="finalScene">
+        <canvas id="finalCanvas"></canvas>
+
+        <div class="question" id="question">
+          <div class="qTitle">Понравилось?</div>
+          <div class="qRow">
+            <button class="qBtn yes" id="btnYes">Да</button>
+            <button class="qBtn no" id="btnNo">Нет</button>
+          </div>
+        </div>
+
+        <div class="angryText" id="angryText">Ну и иди нахуй</div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<canvas class="confetti" id="confetti"></canvas>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
+
+  // ---- навигация ----
+  $$('[data-next]').forEach(b=>b.addEventListener('click', ()=> show(b.dataset.next)));
+  function show(id){
+    $$('.step').forEach(s=>s.classList.remove('on'));
+    document.getElementById(id).classList.add('on');
+    document.body.classList.remove('tool-razor','tool-sponge','hayCursor');
+    const idx = ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10'].indexOf(id);
+    $$('#dots i').forEach((d,i)=> d.classList.toggle('on', i===idx));
+    if(id === 's1') document.body.classList.add('tool-razor');
+    if(id === 's2') initHolder();
+    if(id === 's4') document.body.classList.add('tool-sponge');
+    if(id === 's5') initPen();
+    if(id === 's6'){ initFeed(); document.body.classList.add('hayCursor'); }
+    if(id === 's7') initMaze();
+    if(id === 's8') initRunner();
+    if(id === 's9') initCups();
+    if(id === 's10') initFinal();
+  }
+
+  // ---- галерея: шесть милых овец ----
+  const pal = [
+    {w:'#f4f7fd', w2:'#c2cde0', f:'#5b5148', b:'#f4a9bd'},
+    {w:'#ffe9f2', w2:'#f2b6ce', f:'#6b5a63', b:'#ff8fb1'},
+    {w:'#e6f7f0', w2:'#a6dbc7', f:'#4d5a54', b:'#9fe0c8'},
+    {w:'#efe9ff', w2:'#c0b1f7', f:'#5a5169', b:'#c9b6ff'},
+    {w:'#fff4dc', w2:'#efcd90', f:'#6a5945', b:'#ffc9a3'},
+    {w:'#e7f3ff', w2:'#aed2f2', f:'#4f5b66', b:'#a9d4ff'}
+  ];
+  function sheepCard(i){
+    const p = pal[i % 6];
+    const tilt = [-6,4,-3,7,-5,2][i];
+    const wink = [0,1,0,0,1,0][i];
+    const wg = 'gw'+i, fg = 'gf'+i;
+    return `<svg viewBox="0 0 200 180">
+      <defs>
+        <radialGradient id="${wg}" cx="32%" cy="24%" r="86%">
+          <stop offset="0%" stop-color="${p.w}"/>
+          <stop offset="100%" stop-color="${p.w2}"/>
+        </radialGradient>
+        <radialGradient id="${fg}" cx="32%" cy="26%" r="86%">
+          <stop offset="0%" stop-color="${p.f}" stop-opacity=".92"/>
+          <stop offset="100%" stop-color="${p.f}"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="100" cy="170" rx="60" ry="7" fill="#000" opacity=".35"/>
+      <g transform="rotate(${tilt} 100 95)">
+        <g fill="${p.f}" opacity=".8">
+          <rect x="68" y="118" width="10" height="42" rx="5"/>
+          <rect x="93" y="118" width="10" height="42" rx="5"/>
+          <rect x="120" y="118" width="10" height="42" rx="5"/>
+          <rect x="141" y="118" width="10" height="42" rx="5"/>
+        </g>
+        <g fill="url(#${wg})">
+          <circle cx="84" cy="88" r="30"/>
+          <circle cx="112" cy="75" r="33"/>
+          <circle cx="139" cy="89" r="29"/>
+          <circle cx="99" cy="106" r="29"/>
+          <circle cx="128" cy="106" r="27"/>
+        </g>
+        <g fill="url(#${fg})">
+          <ellipse cx="64" cy="96" rx="24" ry="22"/>
+          <ellipse cx="53" cy="115" rx="12" ry="10"/>
+          <ellipse cx="46" cy="85" rx="8.5" ry="6" transform="rotate(-24 46 85)"/>
+          <ellipse cx="85" cy="83" rx="8.5" ry="6" transform="rotate(24 85 83)"/>
+        </g>
+        <g>
+          <ellipse cx="58" cy="92" rx="4.8" ry="5.2" fill="#fff"/>
+          <ellipse cx="75" cy="92" rx="4.8" ry="5.2" fill="#fff"/>
+          <circle cx="58.5" cy="92.7" r="2.6" fill="#161418"/>
+          <circle cx="75.5" cy="92.7" r="2.6" fill="#161418"/>
+          <circle cx="57.4" cy="91.2" r=".95" fill="#fff"/>
+          <circle cx="74.4" cy="91.2" r=".95" fill="#fff"/>
+          ${wink ? `<path d="M71 92 q4 3 8 0" stroke="#161418" stroke-width="2.2" fill="none" stroke-linecap="round"/>` : ''}
+          <ellipse cx="47" cy="104" rx="4.6" ry="3.1" fill="${p.b}" opacity=".8"/>
+          <ellipse cx="86" cy="104" rx="4.6" ry="3.1" fill="${p.b}" opacity=".8"/>
+          <path d="M61 114 q7 5 14 0" stroke="#fdf7ef" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </g>
+        <circle cx="148" cy="97" r="6" fill="${p.w2}" opacity=".6"/>
+      </g>
+    </svg>`;
+  }
+  const names = ['овца №1','овца №2','овца №3','овца №4','овца №5','овца №6'];
+  $('#gallery').innerHTML = names.map((n,i)=>`<div class="card">${sheepCard(i)}<span>${n}</span></div>`).join('');
+
+  // ---- утилиты ----
+  function sparkle(scene, x, y){
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.textContent = ['✨','💫','🫧','⭐'][Math.floor(Math.random()*4)];
+    const r = scene.getBoundingClientRect();
+    s.style.left = (x - r.left) + 'px'; s.style.top = (y - r.top) + 'px';
+    s.style.setProperty('--dx', (Math.random()*80-40)+'px');
+    s.style.setProperty('--dy', (-30-Math.random()*50)+'px');
+    scene.appendChild(s);
+    setTimeout(()=>s.remove(), 660);
+  }
+  function bubbles(scene, x, y){
+    const r = scene.getBoundingClientRect();
+    for(let k=0;k<3;k++){
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const size = 8 + Math.random()*16;
+      b.style.width = b.style.height = size + 'px';
+      b.style.left = (x - r.left + (Math.random()*44-22)) + 'px';
+      b.style.top = (y - r.top + (Math.random()*34-17)) + 'px';
+      scene.appendChild(b);
+      setTimeout(()=>b.remove(), 1500);
+    }
+  }
+  function localPoint(scene, sheep, e){
+    const r = scene.getBoundingClientRect();
+    const s = sheep.getBoundingClientRect();
+    return {
+      rx: (e.clientX - s.left) / s.width * 300,
+      ry: (e.clientY - s.top) / s.height * 230
+    };
+  }
+
+  // ---- шаг 1: бритьё курсором ----
+  const capScene = $('#capScene'), capSheep = $('#capSheep'), dirt = $('#dirt');
+  const capBar = $('#capBar'), capPct = $('#capPct');
+  const capPts = [[110,90],[166,76],[206,102],[140,132],[188,134],[98,118]];
+  const capDone = new Set();
+  let capFinished = false;
+
+  capScene.addEventListener('pointermove', e=>{
+    if(capFinished) return;
+    const {rx, ry} = localPoint(capScene, capSheep, e);
+    let hit = false;
+    capPts.forEach((p,i)=>{
+      if(capDone.has(i)) return;
+      if(Math.hypot(p[0]-rx, p[1]-ry) < 46){ capDone.add(i); hit = true; }
+    });
+    if(!hit) return;
+    Array.from(dirt.children).forEach((el,idx)=>{ if(capDone.has(idx)) el.style.opacity = 0; });
+    const pct = Math.round(capDone.size / capPts.length * 100);
+    capBar.style.width = pct + '%';
+    capPct.textContent = pct + '%';
+    sparkle(capScene, e.clientX, e.clientY);
+    if(capDone.size >= capPts.length){
+      capFinished = true;
+      document.body.classList.remove('tool-razor');
+      setTimeout(()=>show('s2'), 550);
+    }
+  });
+
+  // ---- шаг 4: помывка курсором ----
+  const washScene = $('#washScene'), washSheep = $('#washSheep'), grime = $('#grime');
+  const washBar = $('#washBar'), washPct = $('#washPct');
+  const washPts = [[110,90],[166,74],[206,102],[140,132],[188,134],[98,118],[228,118],[160,106]];
+  const washDone = new Set();
+  let washFinished = false;
+
+  washScene.addEventListener('pointermove', e=>{
+    if(washFinished) return;
+    const {rx, ry} = localPoint(washScene, washSheep, e);
+    let hit = false;
+    washPts.forEach((p,i)=>{
+      if(washDone.has(i)) return;
+      if(Math.hypot(p[0]-rx, p[1]-ry) < 48){ washDone.add(i); hit = true; }
+    });
+    if(!hit) return;
+    Array.from(grime.children).forEach((el,idx)=>{ if(washDone.has(idx)) el.style.opacity = 0; });
+    const pct = Math.round(washDone.size / washPts.length * 100);
+    washBar.style.width = pct + '%';
+    washPct.textContent = pct + '%';
+    bubbles(washScene, e.clientX, e.clientY);
+    if(washDone.size >= washPts.length){
+      washFinished = true;
+      document.body.classList.remove('tool-sponge');
+      $('#toPen').style.display = 'inline-flex';
+    }
+  });
+
+  // ---- конфетти ----
+  const cv = $('#confetti'), ctx = cv.getContext('2d');
+  let parts = [], raf = null;
+  function confetti(){
+    cv.width = innerWidth; cv.height = innerHeight;
+    const colors = ['#ff77b0','#ffd479','#8ef2b8','#3ee0f0','#9b7bff','#ffffff'];
+    parts = Array.from({length:160}, ()=>({
+      x: Math.random()*cv.width, y: -20 - Math.random()*cv.height*0.5,
+      vx: Math.random()*2-1, vy: 2 + Math.random()*3.6,
+      s: 4 + Math.random()*7, c: colors[Math.floor(Math.random()*colors.length)],
+      rot: Math.random()*6.28, vr: (Math.random()-.5)*.2
+    }));
+    if(!raf) tick();
+  }
+  function tick(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(p=>{
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.s/2, -p.s/2, p.s, p.s*0.6); ctx.restore();
+    });
+    parts = parts.filter(p=>p.y < cv.height + 30);
+    if(parts.length){ raf = requestAnimationFrame(tick); }
+    else { raf = null; ctx.clearRect(0,0,cv.width,cv.height); }
+  }
+  window.addEventListener('resize', ()=>{ cv.width = innerWidth; cv.height = innerHeight; });
+
+  // ---- шаг 5: загнать овец в загон ----
+  const penScene = $('#penScene'), pen = $('#pen'), penCount = $('#penCount');
+  const penBar = $('#penBar'), penPct = $('#penPct');
+  const PEN_TOTAL = 5;
+  let penInit = false, penned = 0, penFinished = false;
+
+  function smallSheep(i){
+    const p = pal[i % 6];
+    return `<svg viewBox="0 0 200 170">
+      <defs>
+        <radialGradient id="pw${i}" cx="32%" cy="24%" r="86%">
+          <stop offset="0%" stop-color="${p.w}"/><stop offset="100%" stop-color="${p.w2}"/>
+        </radialGradient>
+        <radialGradient id="pf${i}" cx="32%" cy="26%" r="86%">
+          <stop offset="0%" stop-color="${p.f}"/><stop offset="100%" stop-color="${p.f}"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="100" cy="162" rx="58" ry="7" fill="#000" opacity=".35"/>
+      <g fill="${p.f}" opacity=".8">
+        <rect x="70" y="112" width="10" height="40" rx="5"/>
+        <rect x="94" y="112" width="10" height="40" rx="5"/>
+        <rect x="120" y="112" width="10" height="40" rx="5"/>
+        <rect x="140" y="112" width="10" height="40" rx="5"/>
+      </g>
+      <g fill="url(#pw${i})">
+        <circle cx="84" cy="84" r="29"/>
+        <circle cx="112" cy="72" r="32"/>
+        <circle cx="139" cy="86" r="28"/>
+        <circle cx="99" cy="102" r="28"/>
+        <circle cx="128" cy="102" r="26"/>
+      </g>
+      <g fill="url(#pf${i})">
+        <ellipse cx="64" cy="92" rx="23" ry="21"/>
+        <ellipse cx="53" cy="111" rx="11" ry="9"/>
+        <ellipse cx="47" cy="82" rx="8" ry="6" transform="rotate(-24 47 82)"/>
+        <ellipse cx="84" cy="80" rx="8" ry="6" transform="rotate(24 84 80)"/>
+      </g>
+      <g>
+        <ellipse cx="58" cy="88" rx="4.6" ry="5" fill="#fff"/>
+        <ellipse cx="75" cy="88" rx="4.6" ry="5" fill="#fff"/>
+        <circle cx="58.5" cy="88.7" r="2.5" fill="#161418"/>
+        <circle cx="75.5" cy="88.7" r="2.5" fill="#161418"/>
+        <circle cx="57.4" cy="87.2" r=".9" fill="#fff"/>
+        <circle cx="74.4" cy="87.2" r=".9" fill="#fff"/>
+        <ellipse cx="47" cy="100" rx="4.4" ry="3" fill="${p.b}" opacity=".8"/>
+        <ellipse cx="86" cy="100" rx="4.4" ry="3" fill="${p.b}" opacity=".8"/>
+        <path d="M61 110 q7 5 14 0" stroke="#fdf7ef" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>`;
+  }
+
+  function initPen(){
+    if(penInit) return;
+    penInit = true;
+    const W = penScene.clientWidth, H = penScene.clientHeight;
+    const spots = [
+      [0.07, 0.10], [0.34, 0.06], [0.10, 0.42],
+      [0.40, 0.44], [0.20, 0.74]
+    ];
+    spots.forEach((sp, i)=>{
+      const el = document.createElement('div');
+      el.className = 'runner';
+      el.style.left = Math.round(sp[0] * W) + 'px';
+      el.style.top = Math.round(sp[1] * H) + 'px';
+      el.innerHTML = smallSheep(i);
+      penScene.appendChild(el);
+      makeDraggable(el);
+    });
+  }
+
+  function makeDraggable(el){
+    let dx = 0, dy = 0, moved = false;
+    el.addEventListener('pointerdown', e=>{
+      if(el.classList.contains('penned')) return;
+      const r = el.getBoundingClientRect();
+      dx = e.clientX - r.left; dy = e.clientY - r.top;
+      el.classList.add('dragging');
+      el.setPointerCapture(e.pointerId);
+      moved = false;
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove', e=>{
+      if(!el.classList.contains('dragging')) return;
+      const sr = penScene.getBoundingClientRect();
+      const er = el.getBoundingClientRect();
+      const x = Math.min(Math.max(e.clientX - dx - sr.left, 0), sr.width - er.width);
+      const y = Math.min(Math.max(e.clientY - dy - sr.top, 0), sr.height - er.height);
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      moved = true;
+      pen.classList.toggle('hot', overPen(el));
+    });
+    const end = ()=>{
+      if(!el.classList.contains('dragging')) return;
+      el.classList.remove('dragging');
+      pen.classList.remove('hot');
+      if(!moved) return;
+      if(overPen(el)) lockIn(el);
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+
+  function overPen(el){
+    const a = el.getBoundingClientRect(), b = pen.getBoundingClientRect();
+    const cx = a.left + a.width/2, cy = a.top + a.height/2;
+    return cx > b.left && cx < b.right && cy > b.top && cy < b.bottom;
+  }
+
+  function lockIn(el){
+    el.classList.add('penned');
+    el.style.pointerEvents = 'none';
+    // укладываем овцу в загон по сетке
+    const pr = pen.getBoundingClientRect(), sr = penScene.getBoundingClientRect();
+    const idx = penned;
+    const cols = 2, rows = 3;
+    const cw = (pr.width - 12) / cols, chh = (pr.height - 52) / rows;
+    const cx = idx % cols, cy = Math.floor(idx / cols);
+    const er = el.getBoundingClientRect();
+    const x = pr.left - sr.left + 6 + cx * cw + (cw - er.width)/2;
+    const y = pr.top - sr.top + 34 + cy * chh + (chh - er.height)/2;
+    el.style.transition = 'left .28s cubic-bezier(.2,.85,.2,1), top .28s cubic-bezier(.2,.85,.2,1)';
+    el.style.left = Math.max(0, x) + 'px';
+    el.style.top = Math.max(0, y) + 'px';
+    el.style.width = '76px';
+    el.style.height = '64px';
+    setTimeout(()=> el.style.transition = '', 300);
+
+    penned++;
+    penCount.textContent = penned + ' / ' + PEN_TOTAL;
+    penPct.textContent = penned + ' / ' + PEN_TOTAL;
+    penBar.style.width = (penned / PEN_TOTAL * 100) + '%';
+    bubbles(penScene, pr.left + pr.width/2, pr.top + pr.height/2);
+
+    if(penned >= PEN_TOTAL){
+      penFinished = true;
+      $('#toFeed').style.display = 'inline-flex';
+      bubbles(penScene, pr.left + pr.width/2, pr.top + pr.height/2);
+    }
+  }
+
+  // ---- шаг 6: накормить овец ----
+  const feedScene = $('#feedScene'), feedRow = $('#feedRow');
+  const feedBar = $('#feedBar'), feedPct = $('#feedPct');
+  const FEED_TOTAL = 5;
+  let feedInit = false, fedCount = 0, feedFinished = false;
+
+  function initFeed(){
+    if(feedInit) return;
+    feedInit = true;
+    for(let i=0;i<FEED_TOTAL;i++){
+      const el = document.createElement('div');
+      el.className = 'eater hungry';
+      el.innerHTML = smallSheep(i) + '<div class="bowl"></div><div class="plate"><i></i></div>';
+      el.dataset.full = '0';
+      feedRow.appendChild(el);
+      el.addEventListener('pointermove', e=> feedOne(el, e));
+      el.addEventListener('pointerenter', e=> feedOne(el, e));
+    }
+  }
+
+  function feedOne(el, e){
+    if(feedFinished || el.dataset.full === '1') return;
+    // копим «поедание» пока курсор по овце
+    const now = performance.now();
+    const last = parseFloat(el.dataset.last || '0');
+    const gap = Math.min(now - last, 90);
+    el.dataset.last = now;
+    const val = Math.min(100, parseFloat(el.dataset.eat || '0') + gap * 0.16);
+    el.dataset.eat = val;
+    el.querySelector('.plate > i').style.width = val + '%';
+    if(Math.random() < .35) crumb(el, e);
+    if(val >= 100){
+      el.dataset.full = '1';
+      el.classList.remove('hungry');
+      el.classList.add('full');
+      el.querySelector('.bowl').style.background = 'linear-gradient(180deg,#2f3a33,#1d2320)';
+      el.querySelector('.bowl').style.boxShadow = '0 0 18px rgba(142,242,184,.55)';
+      fedCount++;
+      feedPct.textContent = fedCount + ' / ' + FEED_TOTAL;
+      feedBar.style.width = (fedCount / FEED_TOTAL * 100) + '%';
+      if(fedCount >= FEED_TOTAL){
+        feedFinished = true;
+        $('#toMaze').style.display = 'inline-flex';
+        confetti();
+      }
+    }
+  }
+
+  function crumb(el, e){
+    const c = document.createElement('div');
+    c.className = 'crumb';
+    c.textContent = ['🌾','🍃','🌿','•'][Math.floor(Math.random()*4)];
+    const r = el.getBoundingClientRect();
+    c.style.left = (e.clientX - r.left) + 'px';
+    c.style.top = (e.clientY - r.top) + 'px';
+    c.style.setProperty('--dx', (Math.random()*40-20)+'px');
+    c.style.setProperty('--dy', (10+Math.random()*26)+'px');
+    el.appendChild(c);
+    setTimeout(()=>c.remove(), 820);
+  }
+
+  // ---- шаг 7: лабиринт с волком ----
+  const mazeScene = $('#mazeScene'), mazeCanvas = $('#mazeCanvas');
+  const mazeOverlay = $('#mazeOverlay'), ovTitle = $('#ovTitle'), ovSub = $('#ovSub'), ovBtn = $('#ovBtn');
+  const mazeBar = $('#mazeBar'), mazePct = $('#mazePct');
+  let MZ = 17;                   // размер сетки (растёт с уровнем)
+  let mazeInit = false, mazeState = 'idle'; // idle | play | win | lose
+  let maze = [], cell = 24, mctx = null;
+  let sheepC = {x:1,y:1}, wolfC = {x:1,y:1}, goalC = {x:MZ-2,y:MZ-2};
+  let wolfTimer = null, keys = {}, mouseTarget = null;
+  let level = 1, wolfDelay = 560, stepsLeft = 0;
+
+  function genMaze(size){
+    // сетка из стен: чётные координаты — стены, нечётные — проходы
+    const g = Array.from({length:size}, ()=> Array(size).fill(1));
+    const stack = [[1,1]];
+    g[1][1] = 0;
+    while(stack.length){
+      const [x,y] = stack[stack.length-1];
+      const dirs = [[2,0],[-2,0],[0,2],[0,-2]].sort(()=>Math.random()-.5);
+      let moved = false;
+      for(const [dx,dy] of dirs){
+        const nx = x+dx, ny = y+dy;
+        if(nx>0 && ny>0 && nx<size-1 && ny<size-1 && g[ny][nx] === 1){
+          g[y+dy/2][x+dx/2] = 0;
+          g[ny][nx] = 0;
+          stack.push([nx,ny]);
+          moved = true;
+          break;
+        }
+      }
+      if(!moved) stack.pop();
+    }
+    // добавляем петли: убираем часть стен, чтобы путь был не единственным
+    for(let y=1;y<size-1;y++) for(let x=1;x<size-1;x++){
+      if(g[y][x]===1 && Math.random() < 0.10){
+        const hor = g[y][x-1]===0 && g[y][x+1]===0;
+        const ver = g[y-1][x]===0 && g[y+1][x]===0;
+        if(hor !== ver) g[y][x] = 0;
+      }
+    }
+    return g;
+  }
+
+  function initMaze(){
+    if(mazeInit) return;
+    mazeInit = true;
+    mctx = mazeCanvas.getContext('2d');
+    ovBtn.addEventListener('click', ()=> startMaze(false));
+    window.addEventListener('keydown', e=>{
+      if(mazeState !== 'play') return;
+      const k = e.key.toLowerCase();
+      if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)) e.preventDefault();
+      keys[k] = true;
+      if(k==='arrowup'||k==='w') tryMove(0,-1);
+      if(k==='arrowdown'||k==='s') tryMove(0,1);
+      if(k==='arrowleft'||k==='a') tryMove(-1,0);
+      if(k==='arrowright'||k==='d') tryMove(1,0);
+    });
+    window.addEventListener('keyup', e=>{ keys[e.key.toLowerCase()] = false; });
+    mazeCanvas.addEventListener('pointermove', e=>{
+      if(mazeState !== 'play') return;
+      const r = mazeCanvas.getBoundingClientRect();
+      const cx = Math.floor((e.clientX - r.left) / cell);
+      const cy = Math.floor((e.clientY - r.top) / cell);
+      if(cx<0||cy<0||cx>=MZ||cy>=MZ) return;
+      if(Math.abs(cx-sheepC.x)+Math.abs(cy-sheepC.y) === 1 && maze[cy][cx]===0) tryMove(cx-sheepC.x, cy-sheepC.y);
+    });
+    mazeCanvas.addEventListener('pointerdown', e=>{
+      if(mazeState === 'idle'){ startMaze(false); return; }
+      if(mazeState !== 'play') return;
+      const r = mazeCanvas.getBoundingClientRect();
+      mouseTarget = { x: Math.floor((e.clientX - r.left) / cell), y: Math.floor((e.clientY - r.top) / cell) };
+    });
+    layoutMaze();
+    window.addEventListener('resize', layoutMaze);
+    drawMaze();
+  }
+
+  function layoutMaze(){
+    const w = mazeScene.clientWidth - 24, h = mazeScene.clientHeight - 24;
+    const size = Math.max(180, Math.min(w, h));
+    cell = Math.floor(size / MZ);
+    const px = cell * MZ;
+    mazeCanvas.width = px; mazeCanvas.height = px;
+    mazeCanvas.style.width = px + 'px';
+    mazeCanvas.style.height = px + 'px';
+    drawMaze();
+  }
+
+  function startMaze(nextLevel){
+    if(nextLevel){
+      level++;
+      MZ = Math.min(23, 13 + level*2);
+      wolfDelay = Math.max(230, 620 - level*70);
+    } else if(level === 1 && mazeState === 'idle'){
+      MZ = 17; wolfDelay = 620;
+    }
+    maze = genMaze(MZ);
+    sheepC = {x:1,y:1};
+    goalC = {x:MZ-2, y:MZ-2};
+    // волк стартует в дальнем углу и идёт по кротчайшему пути
+    wolfC = {x:MZ-2, y:1};
+    mazeState = 'play';
+    mazeOverlay.classList.add('hide');
+    mazeBar.style.width = '0%';
+    mazePct.textContent = 'ур. ' + level;
+    layoutMaze();
+    clearInterval(wolfTimer);
+    wolfTimer = setInterval(wolfStep, wolfDelay);
+    drawMaze();
+  }
+
+  function tryMove(dx,dy){
+    if(mazeState !== 'play') return;
+    const nx = sheepC.x + dx, ny = sheepC.y + dy;
+    if(nx<0||ny<0||nx>=MZ||ny>=MZ) return;
+    if(maze[ny][nx] === 1) return;
+    sheepC = {x:nx,y:ny};
+    drawMaze();
+    // каждый шаг овцы приближает волка
+    clearInterval(wolfTimer);
+    wolfTimer = setTimeout(wolfStep, Math.max(90, wolfDelay * 0.45));
+    const total = MZ*2-2;
+    const done = (sheepC.x-1) + (sheepC.y-1);
+    mazeBar.style.width = Math.min(100, Math.round(done/total*100)) + '%';
+    if(sheepC.x === goalC.x && sheepC.y === goalC.y) winMaze();
+    else if(sheepC.x === wolfC.x && sheepC.y === wolfC.y) loseMaze();
+  }
+
+  // BFS: следующий шаг волка к овце
+  function nextStep(from, to){
+    const q = [[from.x, from.y]], prev = new Map();
+    prev.set(from.x+','+from.y, null);
+    while(q.length){
+      const [x,y] = q.shift();
+      if(x === to.x && y === to.y){
+        let cur = x+','+y, path = [];
+        while(prev.get(cur)){ path.push(cur); cur = prev.get(cur); }
+        if(!path.length) return null;
+        const last = path[path.length-1].split(',').map(Number);
+        return {x:last[0], y:last[1]};
+      }
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const nx = x+dx, ny = y+dy;
+        if(nx<0||ny<0||nx>=MZ||ny>=MZ) continue;
+        if(maze[ny][nx] === 1) continue;
+        const k = nx+','+ny;
+        if(prev.has(k)) continue;
+        prev.set(k, x+','+y);
+        q.push([nx,ny]);
+      }
+    }
+    return null;
+  }
+
+  function wolfStep(){
+    if(mazeState !== 'play') return;
+    // волк делает сразу два шага — бегает быстро
+    for(let k=0;k<2;k++){
+      const step = nextStep(wolfC, sheepC);
+      if(step) wolfC = step;
+      if(wolfC.x === sheepC.x && wolfC.y === sheepC.y){ drawMaze(); loseMaze(); return; }
+    }
+    drawMaze();
+  }
+
+  function winMaze(){
+    mazeState = 'win';
+    clearInterval(wolfTimer);
+    clearTimeout(wolfTimer);
+    mazeBar.style.width = '100%';
+    ovTitle.textContent = level >= 3 ? 'Все три уровня пройдены!' : 'Уровень ' + level + ' пройден!';
+    ovTitle.className = 'ovTitle win';
+    ovSub.textContent = level >= 3
+      ? 'Овца в безопасности. Волк остался ни с чем.'
+      : 'Овца в домике. Следующий уровень будет сложнее.';
+    ovBtn.textContent = level >= 3 ? 'Дальше →' : 'Следующий уровень →';
+    ovBtn.onclick = ()=>{ if(level >= 3){ $('#toRun').style.display = 'inline-flex'; show('s8'); } else { ovTitle.className='ovTitle'; startMaze(true); } };
+    mazeOverlay.classList.remove('hide');
+    confetti();
+  }
+
+  function loseMaze(){
+    mazeState = 'lose';
+    clearInterval(wolfTimer);
+    ovTitle.textContent = 'Волк догнал…';
+    ovTitle.className = 'ovTitle lose';
+    ovSub.textContent = 'Овца съедена. Попробуйте ещё раз.';
+    ovBtn.textContent = 'Заново';
+    ovBtn.onclick = ()=>{ ovTitle.className='ovTitle'; startMaze(false); };
+    mazeOverlay.classList.remove('hide');
+  }
+
+  function drawMaze(){
+    if(!mctx) return;
+    const px = mazeCanvas.width;
+    mctx.clearRect(0,0,px,px);
+    // фон
+    const bg = mctx.createLinearGradient(0,0,px,px);
+    bg.addColorStop(0,'#10131b'); bg.addColorStop(1,'#0a0c12');
+    mctx.fillStyle = bg; mctx.fillRect(0,0,px,px);
+    // стены и пол
+    for(let y=0;y<MZ;y++) for(let x=0;x<MZ;x++){
+      const isWall = maze.length ? maze[y][x]===1 : true;
+      if(isWall){
+        mctx.fillStyle = 'rgba(155,123,255,.22)';
+        mctx.fillRect(x*cell, y*cell, cell, cell);
+        mctx.strokeStyle = 'rgba(155,123,255,.5)';
+        mctx.lineWidth = 1;
+        mctx.strokeRect(x*cell+.5, y*cell+.5, cell-1, cell-1);
+      } else {
+        mctx.fillStyle = 'rgba(255,255,255,.035)';
+        mctx.fillRect(x*cell, y*cell, cell, cell);
+      }
+    }
+    if(!maze.length) return;
+    // домик
+    const gx = goalC.x*cell, gy = goalC.y*cell;
+    mctx.font = Math.round(cell*0.72) + 'px serif';
+    mctx.textAlign='center'; mctx.textBaseline='middle';
+    mctx.fillText('🏠', gx+cell/2, gy+cell/2);
+    // волк
+    mctx.fillText('🐺', wolfC.x*cell+cell/2, wolfC.y*cell+cell/2);
+    // овца
+    mctx.fillText('🐑', sheepC.x*cell+cell/2, sheepC.y*cell+cell/2);
+  }
+
+  // ---- шаг 8: раннер ----
+  const runScene = $('#runScene'), runCanvas = $('#runCanvas');
+  const runScoreEl = $('#runScore'), runBar = $('#runBar');
+  const runOverlay = $('#runOverlay'), runTitle = $('#runTitle'), runSub = $('#runSub'), runBtn = $('#runBtn');
+  const GOAL = 15;
+  let runInit = false, rctx = null, rW = 0, rH = 0, runRAF = null, runLast = 0;
+  let runState = 'idle';   // idle | play | dead | finish | done
+  let runner = null, obstacles = [], dust = [], speed = 260;
+  let runScore = 0, spawnGap = 0, finishX = 0, finaleT = 0;
+
+  function initRunner(){
+    if(runInit) return;
+    runInit = true;
+    rctx = runCanvas.getContext('2d');
+    runBtn.addEventListener('click', ()=>{ if(runState === 'idle') startRun(); });
+    runScene.addEventListener('pointerdown', ()=>{ if(runState === 'play') jump(); });
+    window.addEventListener('keydown', e=>{
+      if(runState !== 'play') return;
+      const k = e.key.toLowerCase();
+      if(k === ' ' || k === 'arrowup' || k === 'w'){ e.preventDefault(); jump(); }
+    });
+    resizeRunner();
+    window.addEventListener('resize', resizeRunner);
+    runRAF = requestAnimationFrame(runLoop);
+  }
+
+  function resizeRunner(){
+    if(!rctx) return;
+    const r = runScene.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    rW = Math.max(260, r.width);
+    rH = Math.max(170, r.height);
+    runCanvas.width = Math.round(rW * dpr);
+    runCanvas.height = Math.round(rH * dpr);
+    rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function groundY(){ return rH * 0.80; }
+
+  function startRun(){
+    runState = 'play';
+    runOverlay.classList.add('hide');
+    runScore = 0; runScoreEl.textContent = '0'; runBar.style.width = '0%';
+    speed = 250; spawnGap = 0.9; finaleT = 0; finishX = 0;
+    runner = { x: rW * 0.18, y: groundY(), vy: 0, onGround: true };
+    obstacles = []; dust = [];
+    runLast = performance.now();
+  }
+
+  function jump(){
+    if(!runner || !runner.onGround) return;
+    runner.vy = -660;
+    runner.onGround = false;
+    for(let i=0;i<8;i++)
+      dust.push({x:runner.x, y:groundY(), vx:-Math.random()*120-30, vy:-Math.random()*120, life:1, r:2+Math.random()*3});
+  }
+
+  function runLoop(ts){
+    const dt = Math.min(0.05, (ts - runLast) / 1000 || 0.016);
+    runLast = ts;
+    if(runState === 'play') updateRun(dt);
+    else if(runState === 'finish') updateFinale(dt);
+    drawRun(dt);
+    runRAF = requestAnimationFrame(runLoop);
+  }
+
+  function updateRun(dt){
+    const gy = groundY();
+    runner.vy += 1800 * dt;
+    runner.y += runner.vy * dt;
+    if(runner.y >= gy){ runner.y = gy; runner.vy = 0; runner.onGround = true; }
+
+    spawnGap -= dt;
+    if(spawnGap <= 0){
+      const kind = Math.random() < .55 ? 'fence' : 'bush';
+      obstacles.push({ x: rW + 40, kind, w: kind === 'fence' ? 26 : 34,
+                       h: kind === 'fence' ? 42 : 34, hit: false, passed: false });
+      spawnGap = (0.75 + Math.random() * 0.6) * (250 / speed);
+    }
+    obstacles.forEach(o=> o.x -= speed * dt);
+    obstacles = obstacles.filter(o=> o.x > -90);
+
+    const sx1 = runner.x - 18, sx2 = runner.x + 18;
+    const sy1 = runner.y - 44, sy2 = runner.y - 6;
+    for(const o of obstacles){
+      const ox1 = o.x - o.w/2, ox2 = o.x + o.w/2, oy1 = gy - o.h, oy2 = gy;
+      if(!o.hit && sx2 > ox1 && sx1 < ox2 && sy2 > oy1 && sy1 < oy2){
+        o.hit = true;
+        runState = 'dead';
+        runTitle.textContent = 'Овца споткнулась…';
+        runTitle.className = 'ovTitle lose';
+        runSub.textContent = 'Очки: ' + runScore + ' из ' + GOAL + '. Попробуйте снова.';
+        runBtn.textContent = 'Ещё раз';
+        runBtn.onclick = ()=>{ runTitle.className = 'ovTitle'; startRun(); };
+        runOverlay.classList.remove('hide');
+        return;
+      }
+      if(!o.passed && o.x < runner.x - 22){
+        o.passed = true;
+        runScore++;
+        runScoreEl.textContent = runScore;
+        runBar.style.width = Math.min(100, runScore / GOAL * 100) + '%';
+        speed = Math.min(430, 250 + runScore * 8);
+        if(runScore >= GOAL){ startFinale(); return; }
+      }
+    }
+
+    if(runner.onGround && Math.random() < .5)
+      dust.push({x:runner.x-18, y:gy, vx:-60-Math.random()*90, vy:-30-Math.random()*60, life:1, r:1.5+Math.random()*2.5});
+    stepDust(dt);
+  }
+
+  function stepDust(dt){
+    dust.forEach(d=>{ d.x += d.vx*dt; d.y += d.vy*dt; d.vy += 200*dt; d.life -= dt*1.6; });
+    dust = dust.filter(d=> d.life > 0);
+  }
+
+  function startFinale(){
+    runState = 'finish';
+    runBar.style.width = '100%';
+    finaleT = 0;
+    finishX = rW * 0.72;
+  }
+
+  function updateFinale(dt){
+    finaleT += dt;
+    stepDust(dt);
+    if(finaleT > 3.2){
+      runState = 'done';
+      runTitle.textContent = 'Плюх! Овца в сене 🎉';
+      runTitle.className = 'ovTitle win';
+      runSub.textContent = '15 очков набрано. Человек с Сатурном вместо головы остался доволен.';
+      runBtn.textContent = 'Дальше →';
+      runBtn.onclick = ()=>{ $('#toCups').style.display = 'inline-flex'; show('s9'); };
+      runOverlay.classList.remove('hide');
+      confetti();
+    }
+  }
+
+  // ---- рисование ----
+  function drawRun(){
+    if(!rctx) return;
+    const gy = groundY();
+    const sky = rctx.createLinearGradient(0,0,0,rH);
+    sky.addColorStop(0,'#0b0e15'); sky.addColorStop(.7,'#121826'); sky.addColorStop(1,'#0a0c12');
+    rctx.fillStyle = sky; rctx.fillRect(0,0,rW,rH);
+
+    rctx.fillStyle = 'rgba(255,255,255,.35)';
+    for(let i=0;i<46;i++) rctx.fillRect((i*97) % rW, ((i*53) % (gy-40)) + 8, 1.6, 1.6);
+
+    rctx.fillStyle = 'rgba(255,212,121,.85)';
+    rctx.beginPath(); rctx.arc(rW*0.82, rH*0.18, 16, 0, Math.PI*2); rctx.fill();
+
+    rctx.fillStyle = 'rgba(155,123,255,.14)';
+    rctx.beginPath(); rctx.moveTo(0, gy);
+    for(let x=0;x<=rW;x+=40) rctx.lineTo(x, gy - 40 - Math.sin(x*0.012)*22);
+    rctx.lineTo(rW, gy); rctx.closePath(); rctx.fill();
+
+    const gr = rctx.createLinearGradient(0, gy, 0, rH);
+    gr.addColorStop(0,'#1b2333'); gr.addColorStop(1,'#0d1118');
+    rctx.fillStyle = gr; rctx.fillRect(0, gy, rW, rH-gy);
+    rctx.strokeStyle = 'rgba(142,242,184,.35)'; rctx.lineWidth = 2;
+    rctx.beginPath(); rctx.moveTo(0, gy); rctx.lineTo(rW, gy); rctx.stroke();
+
+    rctx.strokeStyle = 'rgba(255,255,255,.08)'; rctx.lineWidth = 2;
+    const off = runState === 'play' ? (performance.now()*0.12) % 60 : 0;
+    for(let x=-60; x<rW+60; x+=60){ rctx.beginPath(); rctx.moveTo(x-off, gy+26); rctx.lineTo(x-off+28, gy+26); rctx.stroke(); }
+
+    dust.forEach(d=>{
+      rctx.globalAlpha = Math.max(0, d.life) * .55;
+      rctx.fillStyle = '#cfd8ea';
+      rctx.beginPath(); rctx.arc(d.x, d.y, d.r, 0, Math.PI*2); rctx.fill();
+    });
+    rctx.globalAlpha = 1;
+
+    obstacles.forEach(o=> drawObstacle(o, gy));
+
+    if(runState === 'finish' || runState === 'done') drawFinale(gy);
+    else if(runner) drawRunnerSheep(runner.x, runner.y, 0);
+  }
+
+  function drawObstacle(o, gy){
+    const x = o.x;
+    if(o.kind === 'fence'){
+      rctx.fillStyle = '#c98b4a'; rctx.strokeStyle = '#7a5228'; rctx.lineWidth = 2;
+      rctx.fillRect(x-o.w/2, gy-o.h, o.w, o.h);
+      rctx.strokeRect(x-o.w/2, gy-o.h, o.w, o.h);
+      rctx.fillStyle = 'rgba(255,255,255,.25)';
+      rctx.fillRect(x-o.w/2, gy-o.h*0.68, o.w, 3);
+      rctx.fillRect(x-o.w/2, gy-o.h*0.34, o.w, 3);
+    } else {
+      rctx.fillStyle = '#2f6f52'; rctx.strokeStyle = '#1d4a36'; rctx.lineWidth = 2;
+      rctx.beginPath(); rctx.ellipse(x, gy-o.h*0.45, o.w*0.62, o.h*0.55, 0, 0, Math.PI*2);
+      rctx.fill(); rctx.stroke();
+      rctx.fillStyle = 'rgba(142,242,184,.35)';
+      rctx.beginPath(); rctx.ellipse(x-o.w*0.16, gy-o.h*0.62, o.w*0.24, o.h*0.2, -.4, 0, Math.PI*2); rctx.fill();
+    }
+  }
+
+  // овца-бегун (рисуется от точки на земле, смотрит вправо)
+  function drawRunnerSheep(cx, cy, rot){
+    rctx.save();
+    rctx.translate(cx, cy);
+    rctx.rotate(rot);
+    const t = performance.now()*0.001;
+    const bob = (runState === 'play' && runner && runner.onGround) ? Math.sin(t*20)*1.6 : 0;
+    rctx.translate(0, bob);
+
+    rctx.globalAlpha = .35; rctx.fillStyle = '#000';
+    rctx.beginPath(); rctx.ellipse(0, 2-bob, 24, 5, 0, 0, Math.PI*2); rctx.fill();
+    rctx.globalAlpha = 1;
+
+    const swing = runState === 'play' ? Math.sin(t*22)*4 : 0;
+    rctx.fillStyle = '#3a332c';
+    rctx.fillRect(-14, -16, 5, 16+swing);
+    rctx.fillRect(9, -16, 5, 16-swing);
+
+    const wg = rctx.createRadialGradient(-6,-34,4,0,-26,32);
+    wg.addColorStop(0,'#ffffff'); wg.addColorStop(1,'#b8c3d8');
+    rctx.fillStyle = wg;
+    rctx.beginPath();
+    [[-14,-28,14],[2,-32,15],[14,-24,13],[-6,-16,13],[10,-16,12]].forEach(p=>{
+      rctx.moveTo(p[0]+p[2], p[1]); rctx.arc(p[0], p[1], p[2], 0, Math.PI*2);
+    });
+    rctx.fill();
+
+    rctx.fillStyle = '#4a4038';
+    rctx.beginPath(); rctx.ellipse(22, -30, 11, 10, .2, 0, Math.PI*2); rctx.fill();
+    rctx.beginPath(); rctx.ellipse(28, -22, 6, 5, .2, 0, Math.PI*2); rctx.fill();
+    rctx.beginPath(); rctx.ellipse(31, -38, 4, 2.6, .6, 0, Math.PI*2); rctx.fill();
+
+    rctx.fillStyle = '#fff'; rctx.beginPath(); rctx.arc(24, -33, 3.2, 0, Math.PI*2); rctx.fill();
+    rctx.fillStyle = '#141216'; rctx.beginPath(); rctx.arc(24.6, -32.6, 1.7, 0, Math.PI*2); rctx.fill();
+    rctx.strokeStyle = '#f2e6d8'; rctx.lineWidth = 1.6;
+    rctx.beginPath(); rctx.arc(27, -19, 3.4, 0, Math.PI*0.9); rctx.stroke();
+    rctx.restore();
+  }
+
+  // человек с маленьким Сатурном вместо головы + стог сена
+  function drawHumanWithSaturn(cx, gy, lift, throwT){
+    const bodyH = 62, shoulderY = gy - bodyH;
+    const hayX = cx + 108, hayW = 92, hayH = 58;
+
+    // сено
+    const hg = rctx.createLinearGradient(0, gy-hayH, 0, gy);
+    hg.addColorStop(0,'#e8c47a'); hg.addColorStop(1,'#b98f43');
+    rctx.fillStyle = hg;
+    rctx.beginPath();
+    rctx.moveTo(hayX - hayW/2, gy);
+    rctx.quadraticCurveTo(hayX - hayW*0.6, gy - hayH*1.15, hayX, gy - hayH*1.2);
+    rctx.quadraticCurveTo(hayX + hayW*0.6, gy - hayH*1.15, hayX + hayW/2, gy);
+    rctx.closePath(); rctx.fill();
+    rctx.strokeStyle = 'rgba(120,86,30,.55)'; rctx.lineWidth = 1.4;
+    for(let i=0;i<9;i++){
+      const a = -Math.PI*0.85 + i*0.16;
+      rctx.beginPath();
+      rctx.moveTo(hayX, gy - hayH*0.25);
+      rctx.lineTo(hayX + Math.cos(a)*hayW*0.52, gy - hayH*0.25 + Math.sin(a)*hayH*0.9);
+      rctx.stroke();
+    }
+
+    // тело
+    rctx.fillStyle = '#2a3040'; rctx.strokeStyle = 'rgba(255,255,255,.16)'; rctx.lineWidth = 1.5;
+    rctx.beginPath();
+    if(rctx.roundRect) rctx.roundRect(cx-16, shoulderY, 32, bodyH, 12);
+    else rctx.rect(cx-16, shoulderY, 32, bodyH);
+    rctx.fill(); rctx.stroke();
+
+    // ноги
+    rctx.fillStyle = '#1e232f';
+    rctx.fillRect(cx-11, gy-12, 8, 12);
+    rctx.fillRect(cx+3, gy-12, 8, 12);
+
+    // руки
+    const armUp = Math.min(1, Math.max(0, lift));
+    const throwArm = Math.min(1, Math.max(0, throwT));
+    rctx.strokeStyle = '#2a3040'; rctx.lineWidth = 7; rctx.lineCap = 'round';
+    rctx.beginPath();
+    rctx.moveTo(cx-14, shoulderY+8);
+    rctx.lineTo(cx-30, shoulderY + 22 - armUp*34);
+    rctx.stroke();
+    rctx.beginPath();
+    rctx.moveTo(cx+14, shoulderY+8);
+    rctx.lineTo(cx+30 + throwArm*10, shoulderY + 26 - throwArm*40);
+    rctx.stroke();
+
+    // маленький Сатурн вместо головы
+    const hy = shoulderY - 20;
+    rctx.save();
+    rctx.translate(cx, hy);
+    rctx.strokeStyle = 'rgba(255,212,121,.9)'; rctx.lineWidth = 4;
+    rctx.beginPath(); rctx.ellipse(0, 0, 30, 9, -0.32, 0, Math.PI*2); rctx.stroke();
+    rctx.strokeStyle = 'rgba(255,119,176,.55)'; rctx.lineWidth = 2;
+    rctx.beginPath(); rctx.ellipse(0, 0, 36, 12, -0.32, 0, Math.PI*2); rctx.stroke();
+    const pg = rctx.createRadialGradient(-6,-6,3,0,0,20);
+    pg.addColorStop(0,'#ffe9b8'); pg.addColorStop(.55,'#ffcf7a'); pg.addColorStop(1,'#d79a3c');
+    rctx.fillStyle = pg;
+    rctx.beginPath(); rctx.arc(0, 0, 19, 0, Math.PI*2); rctx.fill();
+    rctx.strokeStyle = 'rgba(180,120,40,.35)'; rctx.lineWidth = 2;
+    rctx.beginPath(); rctx.arc(0, 0, 13, 0.2, Math.PI-0.2); rctx.stroke();
+    rctx.beginPath(); rctx.arc(0, 0, 8, Math.PI+0.3, Math.PI*2-0.3); rctx.stroke();
+    rctx.restore();
+
+    rctx.fillStyle = '#141216';
+    rctx.beginPath(); rctx.arc(cx-6, hy-2, 2.2, 0, Math.PI*2); rctx.fill();
+    rctx.beginPath(); rctx.arc(cx+6, hy-2, 2.2, 0, Math.PI*2); rctx.fill();
+    return hy;
+  }
+
+  function drawFinale(gy){
+    const cx = finishX, t = finaleT;
+    const lift = t < 1.0 ? 0 : (t < 1.9 ? (t-1.0)/0.9 : 1);
+    const throwT = t < 1.9 ? 0 : Math.min(1, (t-1.9)/0.6);
+    const hy = drawHumanWithSaturn(cx, gy, lift, throwT);
+    const liftH = Math.max(40, gy - hy - 10);
+
+    let sx = cx - 96, sy = gy, rot = 0;
+    if(t < 1.0){
+      sx = cx - 96 + t * 40;
+    } else if(t < 1.9){
+      const k = (t - 1.0)/0.9;
+      sx = cx - 56 + k*10;
+      sy = gy - k * liftH;
+      rot = -k * 0.5;
+    } else if(t < 2.8){
+      const k = (t - 1.9)/0.9;
+      const startX = cx - 46, endX = cx + 108;
+      sx = startX + (endX - startX) * k;
+      sy = (gy - liftH) + (-120 * k) + (Math.pow(k,2) * (liftH - 34));
+      rot = k * Math.PI * 1.4;
+    } else {
+      sx = cx + 108; sy = gy - 40; rot = Math.PI*0.5;
+    }
+
+    rctx.save();
+    rctx.translate(sx, sy);
+    rctx.scale(.8,.8);
+    rctx.translate(-sx, -sy);
+    drawRunnerSheep(sx, sy, rot);
+    rctx.restore();
+
+    if(t > 2.8){
+      const k = Math.min(1, (t-2.8)/1.0);
+      rctx.strokeStyle = 'rgba(232,196,122,' + (0.9 - k*0.9) + ')'; rctx.lineWidth = 2.4;
+      for(let i=0;i<12;i++){
+        const a = -Math.PI/2 + (i/12 - .5) * 2.2;
+        const d = 20 + k*70;
+        rctx.beginPath();
+        rctx.moveTo(cx+108, gy-46);
+        rctx.lineTo(cx+108 + Math.cos(a)*d, gy-46 + Math.sin(a)*d);
+        rctx.stroke();
+      }
+    }
+  }
+
+  // ---- шаг 9: три стакана с овцой ----
+  const cupsScene = $('#cupsScene'), cupsStage = $('#cupsStage');
+  const cupOverlay = $('#cupOverlay'), cupTitle = $('#cupTitle'), cupSub = $('#cupSub'), cupBtn = $('#cupBtn');
+  const cupRoundEl = $('#cupRound'), cupHitsEl = $('#cupHits');
+  const cupBar = $('#cupBar'), cupPct = $('#cupPct');
+  const CUP_ROUNDS = 5;
+  let cupsInit = false, cupState = 'idle';   // idle | lift | shuffle | pick | reveal | done
+  let cupWraps = [], cupPos = [0,1,2], sheepPos = 1, cupRound = 1, cupHits = 0;
+  let cupBusy = false, cupTimers = [];
+
+  function cupSheepSvg(){
+    return `<svg viewBox="0 0 100 100">
+      <defs>
+        <radialGradient id="cupWool" cx="32%" cy="24%" r="86%">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#c3cde0"/>
+        </radialGradient>
+        <radialGradient id="cupFace" cx="32%" cy="26%" r="86%">
+          <stop offset="0%" stop-color="#6b5d51"/><stop offset="100%" stop-color="#3a332c"/>
+        </radialGradient>
+      </defs>
+      <g fill="url(#cupWool)">
+        <circle cx="46" cy="52" r="20"/>
+        <circle cx="62" cy="44" r="21"/>
+        <circle cx="76" cy="56" r="18"/>
+        <circle cx="54" cy="70" r="19"/>
+      </g>
+      <g fill="url(#cupFace)">
+        <ellipse cx="30" cy="56" rx="15" ry="14"/>
+        <ellipse cx="25" cy="68" rx="7" ry="6"/>
+        <ellipse cx="19" cy="48" rx="5.5" ry="4" transform="rotate(-24 19 48)"/>
+        <ellipse cx="41" cy="47" rx="5.5" ry="4" transform="rotate(24 41 47)"/>
+      </g>
+      <ellipse cx="25" cy="53" rx="3.2" ry="3.5" fill="#fff"/>
+      <ellipse cx="36" cy="53" rx="3.2" ry="3.5" fill="#fff"/>
+      <circle cx="25.4" cy="53.4" r="1.7" fill="#141216"/>
+      <circle cx="36.4" cy="53.4" r="1.7" fill="#141216"/>
+      <path d="M28 64 q4 3 8 0" stroke="#f2e6d8" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <ellipse cx="18" cy="60" rx="3" ry="2" fill="#f4a9bd" opacity=".8"/>
+      <ellipse cx="43" cy="60" rx="3" ry="2" fill="#f4a9bd" opacity=".8"/>
+    </svg>`;
+  }
+
+  function cupSvg(i){
+    const tint = '#9b7bff';   // все стаканы одного цвета
+    return `<svg viewBox="0 0 120 150">
+      <defs>
+        <linearGradient id="cupG${i}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${tint}" stop-opacity=".95"/>
+          <stop offset="100%" stop-color="#2a2340"/>
+        </linearGradient>
+      </defs>
+      <path d="M16 28 Q60 8 104 28 L92 138 Q60 152 28 138 Z" fill="url(#cupG${i})" stroke="rgba(255,255,255,.5)" stroke-width="2.5"/>
+      <ellipse cx="60" cy="28" rx="44" ry="13" fill="#1c1730" stroke="rgba(255,255,255,.45)" stroke-width="2"/>
+      <ellipse cx="60" cy="28" rx="36" ry="9" fill="#0d0a16" opacity=".8"/>
+      <path d="M34 44 Q40 90 44 126" stroke="rgba(255,255,255,.28)" stroke-width="6" stroke-linecap="round" fill="none"/>
+    </svg>`;
+  }
+
+  function initCups(){
+    if(cupsInit) return;
+    cupsInit = true;
+    cupBtn.addEventListener('click', ()=>{
+      if(cupState === 'idle' || cupState === 'done'){
+        cupRound = 1; cupHits = 0;
+        cupRoundEl.textContent = cupRound; cupHitsEl.textContent = cupHits;
+        cupBar.style.width = '0%'; cupPct.textContent = '0 / ' + CUP_ROUNDS;
+        $('#toFinalCups').style.display = 'none';
+        startCupRound();
+      }
+    });
+    window.addEventListener('resize', ()=>{ if(cupsInit) layoutCups(); });
+    layoutCups();
+  }
+
+  function layoutCups(){
+    const w = cupsScene.clientWidth || 600;
+    const scale = Math.max(0.6, Math.min(1, w / 620));
+    cupWraps.forEach(wr=>{
+      wr.style.width = Math.round(130 * scale) + 'px';
+      wr.style.marginLeft = Math.round(-65 * scale) + 'px';
+    });
+    if(cupWraps.length) placeCups(false);
+  }
+
+  function buildCups(){
+    cupsStage.querySelectorAll('.cupWrap').forEach(el=> el.remove());
+    cupWraps = [];
+    cupPos = [0,1,2];
+    for(let i=0;i<3;i++){
+      const wrap = document.createElement('div');
+      wrap.className = 'cupWrap';
+      wrap.dataset.id = i;
+      wrap.innerHTML = `<div class="cupSheep">${cupSheepSvg()}</div><div class="cup">${cupSvg(i)}</div>`;
+      wrap.addEventListener('click', ()=> pickCup(i));
+      cupsStage.appendChild(wrap);
+      cupWraps.push(wrap);
+    }
+    layoutCups();
+  }
+
+  function slotX(slot){
+    const w = cupsScene.clientWidth || 600;
+    return w * (0.22 + slot * 0.28);
+  }
+
+  function placeCups(animate){
+    cupWraps.forEach((wrap, i)=>{
+      wrap.style.transition = animate ? '' : 'none';
+      wrap.style.left = slotX(cupPos[i]) + 'px';
+    });
+    if(!animate) requestAnimationFrame(()=> cupWraps.forEach(w=> w.style.transition = ''));
+  }
+
+  function clearCupTimers(){ cupTimers.forEach(t=> clearTimeout(t)); cupTimers = []; }
+  function later(fn, ms){ cupTimers.push(setTimeout(fn, ms)); }
+
+  function startCupRound(){
+    clearCupTimers();
+    buildCups();
+    cupOverlay.classList.add('hide');
+    sheepPos = Math.floor(Math.random()*3);
+    cupState = 'lift';
+    cupWraps.forEach(w=> w.classList.remove('lifted','clickable','wrong'));
+    cupWraps[sheepPos].classList.add('lifted');
+
+    const shuffles = 6 + cupRound * 4;
+    const speed = Math.max(150, 520 - cupRound * 65);
+    let done = 0;
+
+    later(()=>{ cupWraps[sheepPos].classList.remove('lifted'); }, 850);
+
+    const step = ()=>{
+      if(done >= shuffles){
+        cupState = 'pick';
+        cupWraps.forEach(w=> w.classList.add('clickable'));
+        return;
+      }
+      // перемешиваем два случайных стакана (не один и тот же)
+      let a = Math.floor(Math.random()*3), b = Math.floor(Math.random()*3);
+      while(b === a) b = Math.floor(Math.random()*3);
+      const sa = cupPos[a], sb = cupPos[b];
+      cupPos[a] = sb; cupPos[b] = sa;
+      placeCups(true);
+      done++;
+      later(step, speed);
+    };
+    later(step, 1050);
+  }
+
+  function pickCup(i){
+    if(cupState !== 'pick' || cupBusy) return;
+    cupBusy = true;
+    cupState = 'reveal';
+    cupWraps.forEach(w=> w.classList.remove('clickable'));
+
+    // поднимаем выбранный и показываем, где была овца
+    cupWraps[i].classList.add('lifted');
+    const correct = (i === sheepPos);
+    if(correct){
+      cupHits++;
+      cupHitsEl.textContent = cupHits;
+      cupBar.style.width = Math.round(cupHits / CUP_ROUNDS * 100) + '%';
+      cupPct.textContent = cupHits + ' / ' + CUP_ROUNDS;
+      confetti();
+    } else {
+      cupWraps[i].classList.add('wrong');
+      cupWraps[sheepPos].classList.add('lifted');
+    }
+
+    later(()=>{
+      cupBusy = false;
+      if(cupRound >= CUP_ROUNDS){
+        finishCups();
+      } else {
+        cupRound++;
+        cupRoundEl.textContent = cupRound;
+        startCupRound();
+      }
+    }, correct ? 900 : 1300);
+  }
+
+  function finishCups(){
+    cupState = 'done';
+    cupTitle.textContent = cupHits >= 4 ? 'Глаз-алмаз!' : 'Ну почти…';
+    cupTitle.className = 'ovTitle ' + (cupHits >= 4 ? 'win' : 'lose');
+    cupSub.textContent = 'Угадано ' + cupHits + ' из ' + CUP_ROUNDS + '. ' +
+      (cupHits >= 4 ? 'Овца в восторге.' : 'Овца хихикает над вами. Попробуйте ещё раз.');
+    cupBtn.textContent = 'Ещё раз';
+    cupOverlay.classList.remove('hide');
+    $('#toFinalCups').style.display = 'inline-flex';
+  }
+
+
+  // ---- шаг 2: Сатурн стоит позади фотографии ----
+  const holder = $('#holder'), holderCanvas = $('#holderCanvas');
+  let holderInit = false, hctx = null, hW = 0, hH = 0, holderRAF = null, holderLast = 0;
+
+  function initHolder(){
+    if(holderInit) return;
+    holderInit = true;
+    hctx = holderCanvas.getContext('2d');
+    resizeHolder();
+    window.addEventListener('resize', resizeHolder);
+    holderLast = performance.now();
+    holderRAF = requestAnimationFrame(holderLoop);
+  }
+
+  function resizeHolder(){
+    if(!hctx) return;
+    const r = holder.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    hW = Math.max(200, r.width); hH = Math.max(200, r.height);
+    holderCanvas.width = Math.round(hW * dpr);
+    holderCanvas.height = Math.round(hH * dpr);
+    hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function holderLoop(ts){
+    holderLast = ts;
+    drawHolder(ts/1000);
+    holderRAF = requestAnimationFrame(holderLoop);
+  }
+
+  function drawHolder(t){
+    if(!hctx) return;
+    hctx.clearRect(0, 0, hW, hH);
+    // крупная фигура на весь блок, руки опущены, лицо серьёзное
+    const gy = hH * 0.99;
+    const scale = Math.min(1.45, Math.max(0.8, hW / 250));
+    drawBossOn(hctx, hW/2, gy, scale, false, t, null, true);
+  }
+  // ---- шаг 10: финал с человеком-Сатурном ----
+  const finalScene = $('#finalScene'), finalCanvas = $('#finalCanvas');
+  const questionBox = $('#question'), btnYes = $('#btnYes'), btnNo = $('#btnNo');
+  const angryText = $('#angryText');
+  let finalInit = false, fctx = null, fW = 0, fH = 0;
+  let finalMode = 'ask';      // ask | happy | angry
+  let finalT = 0, finalRAF = null, finalLast = 0;
+  let angryZoom = 0, tableIn = 0;
+
+  function initFinal(){
+    if(finalInit) return;
+    finalInit = true;
+    fctx = finalCanvas.getContext('2d');
+
+    const veil = document.createElement('div');
+    veil.className = 'darkVeil';
+    finalScene.insertBefore(veil, questionBox);
+    finalScene._veil = veil;
+
+    btnYes.addEventListener('click', ()=>{
+      if(finalMode !== 'ask') return;
+      finalMode = 'happy'; finalT = 0; tableIn = 0;
+      questionBox.classList.add('hide');
+      confetti();
+    });
+    btnNo.addEventListener('click', ()=>{
+      if(finalMode !== 'ask') return;
+      finalMode = 'angry'; finalT = 0; angryZoom = 0;
+      questionBox.classList.add('hide');
+      btnNo.classList.add('gone');
+      finalScene._veil.classList.add('on');
+      setTimeout(()=> angryText.classList.add('on'), 500);
+    });
+
+    resizeFinal();
+    window.addEventListener('resize', resizeFinal);
+    finalLast = performance.now();
+    finalRAF = requestAnimationFrame(finalLoop);
+  }
+
+  function resizeFinal(){
+    if(!fctx) return;
+    const r = finalScene.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    fW = Math.max(280, r.width); fH = Math.max(200, r.height);
+    finalCanvas.width = Math.round(fW * dpr);
+    finalCanvas.height = Math.round(fH * dpr);
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function finalLoop(ts){
+    const dt = Math.min(0.05, (ts - finalLast)/1000 || 0.016);
+    finalLast = ts;
+    finalT += dt;
+    if(finalMode === 'happy') tableIn = Math.min(1, tableIn + dt * 1.1);
+    if(finalMode === 'angry') angryZoom = Math.min(1, angryZoom + dt * 0.55);
+    drawFinal(dt);
+    finalRAF = requestAnimationFrame(finalLoop);
+  }
+
+  // человек в строгом костюме, Сатурн вместо головы, корона сверху
+  function drawBossOn(ctx, cx, gy, scale, angry, t, hold, serious){
+    const bodyH = 150 * scale;
+    const shoulderY = gy - bodyH;
+    const shake = angry ? Math.sin(t*34) * 2.2 : 0;
+    const breathe = Math.sin(t*1.6) * 1.5 * scale;
+
+    ctx.save();
+    ctx.translate(cx + shake, 0);
+
+    // ноги
+    ctx.fillStyle = '#161a24';
+    ctx.fillRect(cx + shake - 34*scale, gy - 46*scale, 28*scale, 46*scale);
+    ctx.fillRect(cx + shake + 6*scale, gy - 46*scale, 28*scale, 46*scale);
+    // туфли
+    ctx.fillStyle = '#0d0f15';
+    ctx.beginPath();
+    ctx.ellipse(cx + shake - 20*scale, gy - 2, 20*scale, 6*scale, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(cx + shake + 20*scale, gy - 2, 20*scale, 6*scale, 0, 0, Math.PI*2); ctx.fill();
+
+    // пиджак
+    const suit = ctx.createLinearGradient(0, shoulderY, 0, gy);
+    suit.addColorStop(0, '#2b3244'); suit.addColorStop(1, '#171b25');
+    ctx.fillStyle = suit;
+    ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    const bw = 54 * scale, bh = bodyH + breathe;
+    if(ctx.roundRect) ctx.roundRect(cx + shake - bw, shoulderY, bw*2, bh, 18*scale);
+    else ctx.rect(cx + shake - bw, shoulderY, bw*2, bh);
+    ctx.fill(); ctx.stroke();
+
+    // рубашка и галстук
+    ctx.fillStyle = '#eef2f9';
+    ctx.beginPath();
+    ctx.moveTo(cx + shake - 16*scale, shoulderY);
+    ctx.lineTo(cx + shake + 16*scale, shoulderY);
+    ctx.lineTo(cx + shake, shoulderY + 54*scale);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = angry ? '#c0322f' : '#8b1f3f';
+    ctx.beginPath();
+    ctx.moveTo(cx + shake - 6*scale, shoulderY + 8*scale);
+    ctx.lineTo(cx + shake + 6*scale, shoulderY + 8*scale);
+    ctx.lineTo(cx + shake + 3*scale, shoulderY + 62*scale);
+    ctx.lineTo(cx + shake, shoulderY + 70*scale);
+    ctx.lineTo(cx + shake - 3*scale, shoulderY + 62*scale);
+    ctx.closePath(); ctx.fill();
+
+    // лацканы
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 2*scale;
+    ctx.beginPath();
+    ctx.moveTo(cx + shake - 40*scale, shoulderY + 6*scale);
+    ctx.lineTo(cx + shake - 10*scale, shoulderY + 56*scale);
+    ctx.moveTo(cx + shake + 40*scale, shoulderY + 6*scale);
+    ctx.lineTo(cx + shake + 10*scale, shoulderY + 56*scale);
+    ctx.stroke();
+
+    // руки: держат фото / разведены при радости / сжаты при злости
+    ctx.strokeStyle = '#2b3244'; ctx.lineWidth = 12*scale; ctx.lineCap = 'round';
+    const hand = { lx: cx - bw - 10*scale, ly: shoulderY + 30*scale, rx: cx + bw + 10*scale, ry: shoulderY + 30*scale };
+    if(hold){
+      hand.lx = hold.x - hold.w/2 + 6;  hand.ly = hold.y + hold.h*0.62;
+      hand.rx = hold.x + hold.w/2 - 6;  hand.ry = hold.y + hold.h*0.62;
+    } else if(serious){
+      // руки опущены по швам
+      hand.lx = cx - bw - 8*scale;  hand.ly = shoulderY + bodyH*0.92;
+      hand.rx = cx + bw + 8*scale;  hand.ry = shoulderY + bodyH*0.92;
+    } else {
+      const armUp = angry ? 0 : Math.min(1, tableIn * 1.4);
+      hand.lx = cx - bw - 24*scale; hand.ly = shoulderY + (angry ? 92 : 26 + armUp*40)*scale;
+      hand.rx = cx + bw + 24*scale; hand.ry = shoulderY + (angry ? 92 : 26 + armUp*40)*scale;
+    }
+    ctx.beginPath();
+    ctx.moveTo(cx - bw + 6*scale, shoulderY + 26*scale);
+    ctx.lineTo(hand.lx, hand.ly);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx + bw - 6*scale, shoulderY + 26*scale);
+    ctx.lineTo(hand.rx, hand.ry);
+    ctx.stroke();
+    // кисти
+    ctx.fillStyle = '#e8c9a8';
+    ctx.beginPath(); ctx.arc(hand.lx, hand.ly, 8*scale, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(hand.rx, hand.ry, 8*scale, 0, Math.PI*2); ctx.fill();
+
+    // ---- САТУРН вместо головы ----
+    const hy = shoulderY - 40*scale;
+    const pr = 40*scale;
+    // кольца
+    ctx.strokeStyle = 'rgba(255,212,121,.92)'; ctx.lineWidth = 7*scale;
+    ctx.beginPath(); ctx.ellipse(cx + shake, hy, pr*1.62, pr*0.46, -0.32, 0, Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,119,176,.55)'; ctx.lineWidth = 3*scale;
+    ctx.beginPath(); ctx.ellipse(cx + shake, hy, pr*1.95, pr*0.62, -0.32, 0, Math.PI*2); ctx.stroke();
+    // шар
+    const pg = ctx.createRadialGradient(cx + shake - pr*0.35, hy - pr*0.35, pr*0.15, cx + shake, hy, pr);
+    pg.addColorStop(0,'#ffeecb'); pg.addColorStop(.55,'#ffcf7a'); pg.addColorStop(1,'#c98b32');
+    ctx.fillStyle = pg;
+    ctx.beginPath(); ctx.arc(cx + shake, hy, pr, 0, Math.PI*2); ctx.fill();
+    // полосы
+    ctx.strokeStyle = 'rgba(170,110,30,.35)'; ctx.lineWidth = 3*scale;
+    ctx.beginPath(); ctx.arc(cx + shake, hy, pr*0.66, 0.2, Math.PI-0.2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + shake, hy, pr*0.4, Math.PI+0.3, Math.PI*2-0.3); ctx.stroke();
+
+    // глаза и брови
+    const eyeY = hy - 4*scale;
+    ctx.fillStyle = angry ? '#ff3b3b' : '#141216';
+    ctx.beginPath(); ctx.arc(cx + shake - 13*scale, eyeY, 5*scale, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + shake + 13*scale, eyeY, 5*scale, 0, Math.PI*2); ctx.fill();
+    if(angry){
+      ctx.strokeStyle = '#ff3b3b'; ctx.lineWidth = 4*scale;
+      ctx.beginPath();
+      ctx.moveTo(cx + shake - 22*scale, eyeY - 14*scale);
+      ctx.lineTo(cx + shake - 6*scale, eyeY - 6*scale);
+      ctx.moveTo(cx + shake + 22*scale, eyeY - 14*scale);
+      ctx.lineTo(cx + shake + 6*scale, eyeY - 6*scale);
+      ctx.stroke();
+    }
+    // рот
+    ctx.strokeStyle = angry ? '#ff3b3b' : '#141216';
+    ctx.lineWidth = 3*scale; ctx.lineCap = 'round';
+    ctx.beginPath();
+    if(angry) ctx.arc(cx + shake, hy + 26*scale, 13*scale, Math.PI*1.15, Math.PI*1.85);
+    else if(serious){
+      // ровная линия — лицо серьёзное
+      ctx.moveTo(cx + shake - 12*scale, hy + 16*scale);
+      ctx.lineTo(cx + shake + 12*scale, hy + 16*scale);
+    }
+    else ctx.arc(cx + shake, hy + 8*scale, 11*scale, 0.15, Math.PI-0.15);
+    ctx.stroke();
+    // брови при серьёзном лице
+    if(serious && !angry){
+      ctx.strokeStyle = '#141216'; ctx.lineWidth = 3.4*scale;
+      ctx.beginPath();
+      ctx.moveTo(cx + shake - 21*scale, eyeY - 13*scale);
+      ctx.lineTo(cx + shake - 6*scale, eyeY - 13*scale);
+      ctx.moveTo(cx + shake + 6*scale, eyeY - 13*scale);
+      ctx.lineTo(cx + shake + 21*scale, eyeY - 13*scale);
+      ctx.stroke();
+    }
+
+    // ---- КОРОНА ----
+    const cy0 = hy - pr*1.5;
+    ctx.fillStyle = '#ffd479';
+    ctx.strokeStyle = '#b8862a'; ctx.lineWidth = 2.4*scale;
+    ctx.beginPath();
+    ctx.moveTo(cx + shake - 34*scale, cy0 + 26*scale);
+    ctx.lineTo(cx + shake - 34*scale, cy0 + 8*scale);
+    ctx.lineTo(cx + shake - 20*scale, cy0 + 20*scale);
+    ctx.lineTo(cx + shake - 8*scale, cy0 - 4*scale);
+    ctx.lineTo(cx + shake, cy0 + 18*scale);
+    ctx.lineTo(cx + shake + 8*scale, cy0 - 4*scale);
+    ctx.lineTo(cx + shake + 20*scale, cy0 + 20*scale);
+    ctx.lineTo(cx + shake + 34*scale, cy0 + 8*scale);
+    ctx.lineTo(cx + shake + 34*scale, cy0 + 26*scale);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // камни на короне
+    ctx.fillStyle = '#ff5a8f';
+    ctx.beginPath(); ctx.arc(cx + shake, cy0 + 16*scale, 3.4*scale, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#3ee0f0';
+    ctx.beginPath(); ctx.arc(cx + shake - 20*scale, cy0 + 22*scale, 2.6*scale, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + shake + 20*scale, cy0 + 22*scale, 2.6*scale, 0, Math.PI*2); ctx.fill();
+
+    ctx.restore();
+    return { hy, pr, shoulderY };
+  }
+
+  function drawFinal(){
+    if(!fctx) return;
+    fctx.clearRect(0, 0, fW, fH);
+    const gy = fH * 0.90;
+    const t = finalT;
+
+    // фон
+    const bg = fctx.createLinearGradient(0, 0, 0, fH);
+    if(finalMode === 'angry'){ bg.addColorStop(0,'#1a0608'); bg.addColorStop(1,'#0a0305'); }
+    else { bg.addColorStop(0,'#0d1018'); bg.addColorStop(1,'#090b11'); }
+    fctx.fillStyle = bg; fctx.fillRect(0, 0, fW, fH);
+
+    // прожектор сверху
+    const spot = fctx.createRadialGradient(fW/2, 0, 20, fW/2, fH*0.5, fH*0.95);
+    spot.addColorStop(0, finalMode === 'angry' ? 'rgba(255,60,60,.18)' : 'rgba(255,212,121,.16)');
+    spot.addColorStop(1, 'rgba(0,0,0,0)');
+    fctx.fillStyle = spot; fctx.fillRect(0, 0, fW, fH);
+
+    // пол
+    fctx.fillStyle = 'rgba(255,255,255,.05)';
+    fctx.fillRect(0, gy, fW, fH-gy);
+    fctx.strokeStyle = 'rgba(255,255,255,.12)'; fctx.lineWidth = 2;
+    fctx.beginPath(); fctx.moveTo(0, gy); fctx.lineTo(fW, gy); fctx.stroke();
+
+    // масштаб: при злости человек приближается к экрану
+    let scale = Math.min(1.25, Math.max(0.72, fW / 620));
+    let cx = fW/2, baseY = gy;
+    if(finalMode === 'angry'){
+      const z = angryZoom;
+      scale = scale * (1 + z * 2.1);
+      baseY = gy + z * fH * 0.06;
+    }
+
+    // стол с угощением (при «Да»)
+    if(finalMode === 'happy' && tableIn > 0){
+      drawTable(cx, gy, scale, tableIn, t);
+    }
+
+    drawBossOn(fctx, cx, baseY, scale, finalMode === 'angry', t, null);
+
+    // при радости — искры
+    if(finalMode === 'happy'){
+      for(let i=0;i<10;i++){
+        const a = t*2 + i*0.63;
+        const r = 120 + Math.sin(t*3 + i)*40;
+        fctx.globalAlpha = .55 + Math.sin(t*6 + i)*.35;
+        fctx.fillStyle = i%2 ? '#ffd479' : '#8ef2b8';
+        fctx.beginPath();
+        fctx.arc(cx + Math.cos(a)*r*scale, gy - 90*scale + Math.sin(a)*r*0.5*scale, 3.2, 0, Math.PI*2);
+        fctx.fill();
+      }
+      fctx.globalAlpha = 1;
+    }
+  }
+
+  // стол с водкой, тортами и едой
+  function drawTable(cx, gy, scale, k, t){
+    const ease = 1 - Math.pow(1 - k, 3);
+    const tw = 300 * scale * (0.85 + ease * 0.15);
+    const tx = cx + (1 - ease) * (fW * 0.9);   // выезжает справа
+    const topY = gy - 96 * scale;
+
+    // столешница
+    fctx.fillStyle = '#3a2b22';
+    fctx.strokeStyle = 'rgba(255,255,255,.16)'; fctx.lineWidth = 2;
+    fctx.beginPath();
+    if(fctx.roundRect) fctx.roundRect(tx - tw/2, topY, tw, 18*scale, 6*scale);
+    else fctx.rect(tx - tw/2, topY, tw, 18*scale);
+    fctx.fill(); fctx.stroke();
+    // ножки
+    fctx.fillStyle = '#2a1f18';
+    fctx.fillRect(tx - tw/2 + 14*scale, topY + 16*scale, 10*scale, 80*scale);
+    fctx.fillRect(tx + tw/2 - 24*scale, topY + 16*scale, 10*scale, 80*scale);
+    // скатерть
+    fctx.fillStyle = 'rgba(255,255,255,.14)';
+    fctx.fillRect(tx - tw/2, topY + 18*scale, tw, 12*scale);
+
+    // бутылка водки
+    const bx = tx - tw*0.30, by = topY;
+    fctx.fillStyle = 'rgba(180,230,255,.85)';
+    fctx.strokeStyle = 'rgba(255,255,255,.7)'; fctx.lineWidth = 1.6;
+    fctx.beginPath();
+    if(fctx.roundRect) fctx.roundRect(bx - 11*scale, by - 62*scale, 22*scale, 62*scale, 6*scale);
+    else fctx.rect(bx - 11*scale, by - 62*scale, 22*scale, 62*scale);
+    fctx.fill(); fctx.stroke();
+    fctx.fillStyle = '#c9d6e6';
+    fctx.fillRect(bx - 5*scale, by - 84*scale, 10*scale, 24*scale);
+    fctx.fillStyle = '#ff5f9e';
+    fctx.fillRect(bx - 6*scale, by - 76*scale, 12*scale, 6*scale);
+    fctx.fillStyle = 'rgba(255,255,255,.9)';
+    fctx.fillRect(bx - 11*scale, by - 42*scale, 22*scale, 16*scale);
+    fctx.fillStyle = '#1b2430';
+    fctx.font = `900 ${Math.round(8*scale)}px "Segoe UI", sans-serif`;
+    fctx.textAlign = 'center'; fctx.textBaseline = 'middle';
+    fctx.fillText('ВОДКА', bx, by - 34*scale);
+
+    // рюмки
+    [-0.18, -0.06].forEach((off, i)=>{
+      const gx = tx + tw*off, gh = 20*scale + Math.sin(t*3 + i)*1.5;
+      fctx.fillStyle = 'rgba(200,240,255,.75)';
+      fctx.strokeStyle = 'rgba(255,255,255,.7)'; fctx.lineWidth = 1.4;
+      fctx.beginPath();
+      fctx.moveTo(gx - 6*scale, by - gh);
+      fctx.lineTo(gx + 6*scale, by - gh);
+      fctx.lineTo(gx + 3*scale, by - 4*scale);
+      fctx.lineTo(gx - 3*scale, by - 4*scale);
+      fctx.closePath(); fctx.fill(); fctx.stroke();
+    });
+
+    // торт (двухъярусный)
+    const cxT = tx + tw*0.16;
+    fctx.fillStyle = '#f7d7e4';
+    fctx.strokeStyle = '#c98bab'; fctx.lineWidth = 1.6;
+    fctx.beginPath();
+    if(fctx.roundRect) fctx.roundRect(cxT - 28*scale, by - 30*scale, 56*scale, 30*scale, 6*scale);
+    else fctx.rect(cxT - 28*scale, by - 30*scale, 56*scale, 30*scale);
+    fctx.fill(); fctx.stroke();
+    fctx.fillStyle = '#fff1f7';
+    fctx.beginPath();
+    if(fctx.roundRect) fctx.roundRect(cxT - 20*scale, by - 52*scale, 40*scale, 24*scale, 6*scale);
+    else fctx.rect(cxT - 20*scale, by - 52*scale, 40*scale, 24*scale);
+    fctx.fill(); fctx.stroke();
+    // вишенки
+    fctx.fillStyle = '#e2344f';
+    for(let i=0;i<3;i++){
+      fctx.beginPath();
+      fctx.arc(cxT - 12*scale + i*12*scale, by - 54*scale, 3*scale, 0, Math.PI*2);
+      fctx.fill();
+    }
+
+    // еда: тарелка с пирожками и курицей
+    const px = tx + tw*0.40;
+    fctx.fillStyle = 'rgba(255,255,255,.9)';
+    fctx.beginPath(); fctx.ellipse(px, by - 2*scale, 34*scale, 9*scale, 0, 0, Math.PI*2); fctx.fill();
+    fctx.fillStyle = '#d9a24a';
+    for(let i=0;i<3;i++){
+      fctx.beginPath();
+      fctx.ellipse(px - 16*scale + i*16*scale, by - 10*scale, 9*scale, 7*scale, 0, 0, Math.PI*2);
+      fctx.fill();
+    }
+    fctx.fillStyle = '#b97a3d';
+    fctx.beginPath(); fctx.ellipse(px, by - 20*scale, 12*scale, 7*scale, 0, 0, Math.PI*2); fctx.fill();
+    // зелень
+    fctx.fillStyle = '#5fbf7a';
+    for(let i=0;i<4;i++){
+      fctx.beginPath();
+      fctx.ellipse(px - 12*scale + i*8*scale, by - 24*scale, 3.4*scale, 2*scale, 0.5, 0, Math.PI*2);
+      fctx.fill();
+    }
+
+    // пар над едой
+    fctx.strokeStyle = 'rgba(255,255,255,.25)'; fctx.lineWidth = 2*scale;
+    for(let i=0;i<3;i++){
+      const sx = px - 14*scale + i*14*scale;
+      fctx.beginPath();
+      fctx.moveTo(sx, by - 30*scale);
+      fctx.bezierCurveTo(sx - 6*scale, by - 44*scale, sx + 6*scale, by - 54*scale, sx, by - 68*scale);
+      fctx.stroke();
+    }
+  }
+
+  // стартовое состояние
+  document.body.classList.add('tool-razor');
+})();
+</script>
+</body>
+</html>
